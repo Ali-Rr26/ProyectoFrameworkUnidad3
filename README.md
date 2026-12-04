@@ -46,6 +46,8 @@ Datos ficticios creados por los seeders (solo fuera de producción). Contraseña
 | Cliente (global) | `ana.cliente@correo.test`, `luis.cliente@correo.test` | (los mismos) |
 | Superadmin (plataforma) | `superadmin@cafeterias.test` | — |
 
+Cada empresa de demostración trae 3 categorías con productos (algunos con stock) y 7 mesas.
+
 ## Servicios
 
 | Servicio | Función |

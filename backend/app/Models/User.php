@@ -4,12 +4,12 @@ namespace App\Models;
 
 use App\Enums\Permiso;
 use App\Enums\Rol;
+use App\Models\Concerns\TieneUuid;
 use App\Notifications\RestablecerContrasena;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,24 +27,13 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasUuids, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, TieneUuid;
 
     /** El rol se usa en cada autorización: se carga siempre junto al usuario. */
     protected $with = ['role'];
 
     /** @var list<string>|null Permisos cacheados durante la petición (spec §4.9.6). */
     private ?array $permisosCache = null;
-
-    /** @return list<string> */
-    public function uniqueIds(): array
-    {
-        return ['uuid'];
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'uuid';
-    }
 
     protected function casts(): array
     {

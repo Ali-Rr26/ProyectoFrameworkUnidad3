@@ -3,27 +3,20 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEmpresa;
+use App\Models\Concerns\TieneUuid;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property CarbonInterface $fecha
+ */
 #[Fillable(['fecha', 'motivo'])]
 class CierreEspecial extends Model
 {
-    use BelongsToEmpresa, HasUuids;
+    use BelongsToEmpresa, TieneUuid;
 
     protected $table = 'cierres_especiales';
-
-    /** @return list<string> */
-    public function uniqueIds(): array
-    {
-        return ['uuid'];
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'uuid';
-    }
 
     protected function casts(): array
     {

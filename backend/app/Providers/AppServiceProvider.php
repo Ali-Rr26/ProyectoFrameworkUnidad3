@@ -3,7 +3,14 @@
 namespace App\Providers;
 
 use App\Enums\Permiso;
+use App\Models\BloqueoMesa;
+use App\Models\Categoria;
+use App\Models\CierreEspecial;
+use App\Models\Mesa;
+use App\Models\Producto;
 use App\Models\User;
+use App\Policies\CatalogoPolicy;
+use App\Policies\ConfiguracionPolicy;
 use App\Support\EmpresaActual;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -39,6 +46,12 @@ class AppServiceProvider extends ServiceProvider
         foreach (Permiso::cases() as $permiso) {
             Gate::define($permiso->value, fn (User $user): bool => $user->tienePermiso($permiso));
         }
+
+        // Una política para todo el catálogo de la empresa (mismas reglas, sin duplicar).
+        foreach ([Categoria::class, Producto::class, Mesa::class, BloqueoMesa::class] as $modelo) {
+            Gate::policy($modelo, CatalogoPolicy::class);
+        }
+        Gate::policy(CierreEspecial::class, ConfiguracionPolicy::class);
 
         // Grupo /api/plataforma: Gate::before lo concede solo al Superadmin.
         Gate::define('plataforma', fn (User $user): bool => false);

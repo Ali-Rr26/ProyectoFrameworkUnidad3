@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToEmpresa;
+use App\Models\Concerns\TieneUuid;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -12,20 +12,9 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 #[Fillable(['empresa_id', 'user_id', 'accion', 'entidad_type', 'entidad_id', 'valores_antes', 'valores_despues', 'ip'])]
 class AuditLog extends Model
 {
-    use BelongsToEmpresa, HasUuids;
+    use BelongsToEmpresa, TieneUuid;
 
     public const UPDATED_AT = null;
-
-    /** @return list<string> */
-    public function uniqueIds(): array
-    {
-        return ['uuid'];
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'uuid';
-    }
 
     protected function casts(): array
     {

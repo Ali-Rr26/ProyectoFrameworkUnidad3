@@ -12,7 +12,7 @@
 > Convención: dominio en español (`Pedido`, `empresa_id`), términos del framework en
 > inglés (`Controller`, `useQuery`); textos para personas en español formal (usted).
 >
-> Actualizado contra el código al cierre de la **Fase 2** — 2026-12-04.
+> Actualizado contra el código al cierre de la **Fase 3** — 2026-12-04.
 
 ## Visión general
 
@@ -62,19 +62,25 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 | `app/Enums/` | `Permiso` (catálogo §4.9.3), `Rol` (nivel, si requiere empresa y matriz §4.9.4; fuente de los seeders), `CodigoError` (códigos del contrato de error). |
 | `app/Support/EmpresaActual.php` | Empresa de la petición (`scoped`); la fija solo `ResolveEmpresa` y se limpia al terminar. |
 | `app/Models/Scopes/EmpresaScope.php`, `Models/Concerns/BelongsToEmpresa.php` | Filtro global por empresa y asignación automática de `empresa_id` al crear. |
-| `app/Models/` | `Empresa`, `Role`, `Permission`, `User` (`uuid`, rol siempre cargado, permisos cacheados por petición), `AuditLog`, `Configuracion`, `HorarioAtencion`, `CierreEspecial`. |
+| `app/Models/` | `Empresa`, `Role`, `Permission`, `User` (rol siempre cargado, permisos cacheados por petición), `AuditLog`, `Configuracion`, `HorarioAtencion`, `CierreEspecial`, `Categoria`, `Producto`, `Mesa`, `BloqueoMesa`. Trait `Concerns/TieneUuid` (uuid como clave pública). |
+| `app/Support/Franja.php`, `app/Casts/FranjaCast.php` | Intervalo `[inicio, fin)` y su conversión a `tstzrange` (bloqueos; reservas en Fase 5). |
 | `app/Http/Middleware/ResolveEmpresa.php` | Único middleware propio (`reglas/05`). |
 | `app/Http/Controllers/Auth/` | `SesionController` (login, me, logout), `RegistroController`, `ContrasenaController` (recuperación). |
 | `app/Http/Controllers/Plataforma/EmpresaController.php` | CRUD de empresas, suspender y reactivar (Superadmin). |
-| `app/Http/Controllers/App/UsuarioController.php` | Personal de la empresa actual. |
+| `app/Http/Controllers/App/` | `UsuarioController`, `CategoriaController`, `ProductoController`, `ImagenProductoController`, `DisponibilidadProductoController`, `MesaController`, `BloqueoMesaController`, `HorarioController`, `CierreEspecialController`, `ConfiguracionController`. |
+| `app/Http/Controllers/Public/` | `EmpresaController` (activas, detalle con estado) y `CatalogoController` (categorías, productos, horario, imagen). |
 | `app/Http/Controllers/Controller.php` | `AuthorizesRequests` y `porPagina()` (1–100, por defecto 20). |
-| `app/Http/Requests/{Auth,Empresas,Usuarios}/` | Validación; `ReglasUsuario` y `ReglasEmpresa` comparten reglas de formato. Los de personal autorizan antes de validar. |
-| `app/Http/Resources/` | `UserResource`, `PerfilResource` (+ permisos), `EmpresaResource`. |
-| `app/Policies/` | `UserPolicy` (otra empresa → 404, sin escalada), `EmpresaPolicy`. |
+| `app/Http/Requests/{Auth,Empresas,Usuarios,Catalogo,Mesas,Horario}/` | Validación; `ReglasUsuario` y `ReglasEmpresa` comparten reglas de formato. Los de personal autorizan antes de validar. |
+| `app/Http/Resources/` | `UserResource`, `PerfilResource` (+ permisos), `EmpresaResource`, `EmpresaPublicaResource`, `CategoriaResource`, `ProductoResource` (`imagen_url` relativa), `MesaResource`, `BloqueoMesaResource`, `HorarioAtencionResource`, `CierreEspecialResource`, `ConfiguracionResource`. |
+| `app/Policies/` | `Concerns/VerificaEmpresa` (otra empresa → 404), `UserPolicy`, `EmpresaPolicy`, `CatalogoPolicy` (categorías, productos, mesas y bloqueos; registrada en `AppServiceProvider`), `ConfiguracionPolicy`. |
 | `app/Services/Usuarios/` | `AuthService` (credenciales, registro, recuperación), `UserService` (personal, revocación de sesiones, último Superadmin). |
+| `app/Services/Catalogo/` | `CatalogoService` (CRUD, slug único, imágenes en disco privado), `InventarioService` (disponibilidad y stock), `ProductoQuery` (listado compartido). |
+| `app/Services/Mesas/MesaService.php` | Bloqueos de mesas por franja. |
+| `app/Services/Horario/HorarioService.php` | Reglas de §1.4: abierto, corte de pedidos, franja válida, próxima apertura; edición de horario y cierres. |
+| `app/Services/Empresas/ConfiguracionService.php` | Parámetros por empresa con auditoría. |
 | `app/Services/Empresas/EmpresaService.php` | Alta con primer Administrador, configuración y horario (transacción), edición, suspensión. |
 | `app/Events/AccionAuditable.php`, `Listeners/RegistrarAuditoria.php` | Auditoría desacoplada de los servicios; también registra `Auth\Events\Failed`. |
-| `app/Exceptions/` | `DominioException` (base), `OperacionNoPermitidaException` (409), `AccesoDenegadoException` (403 con código), `ApiExceptionRenderer` (contrato de error). |
+| `app/Exceptions/` | `DominioException` (base), `OperacionNoPermitidaException` (409), `AccesoDenegadoException` (403 con código), `FueraDeHorarioException` (403), `ApiExceptionRenderer` (contrato de error). |
 | `app/Notifications/RestablecerContrasena.php` | Correo en cola con enlace a la SPA. |
 | `app/Providers/AppServiceProvider.php` | `EmpresaActual` scoped, `preventLazyLoading`, `Password::defaults`, Gates por permiso + `Gate::before`, limitadores `auth` y `api`. |
 | `config/plataforma.php` | URL del frontend, Superadmin inicial, contraseña de demostración, horario y zona horaria por defecto. |
@@ -85,10 +91,11 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 | `database/migrations/0001_01_01_000003_enable_postgres_extensions.php` | Extensión `btree_gist` (para `EXCLUDE` de reservas). |
 | `database/migrations/2026_12_04_…_personal_access_tokens` | Tokens de Sanctum. |
 | `database/migrations/2026_12_05_*` | `empresas`; `roles`/`permissions`/`permission_role`; ajuste de `users` + *trigger* `users_empresa_segun_rol`; `audit_logs`; `configuraciones`, `horarios_atencion`, `cierres_especiales`. |
-| `database/seeders/` | `RolesYPermisosSeeder`, `SuperadminSeeder`, `EmpresasDemoSeeder` (idempotentes), `DatabaseSeeder` (demo solo fuera de producción). |
-| `database/factories/` | `EmpresaFactory` (`suspendida()`), `UserFactory` (Cliente por defecto; `personal()`, `superadmin()`, `inactivo()`). |
+| `database/migrations/2026_12_06_*` | `categorias` + `productos` (FK compuesta); `mesas` + `bloqueos_mesa` (`tstzrange`, GiST). |
+| `database/seeders/` | `RolesYPermisosSeeder`, `SuperadminSeeder`, `EmpresasDemoSeeder`, `CatalogoDemoSeeder` (idempotentes), `DatabaseSeeder` (demo solo fuera de producción). |
+| `database/factories/` | `EmpresaFactory` (`conHorario()`, `suspendida()`), `UserFactory` (`personal()`, `superadmin()`, `inactivo()`), `CategoriaFactory`, `ProductoFactory` (`conStock()`, `agotado()`), `MesaFactory`. |
 | `tests/TestCase.php` | Siembra roles y permisos; helpers `spa()` y `personal()`. |
-| `tests/Feature/` | `HealthTest`, `Auth/AutenticacionTest`, `Plataforma/EmpresaTest`, `App/UsuarioTest`, `Multiempresa/AislamientoTest`, `RolesYPermisosTest`. |
+| `tests/Feature/` | `HealthTest`, `Auth/`, `Plataforma/`, `App/UsuarioTest`, `Multiempresa/AislamientoTest`, `RolesYPermisosTest`, `Catalogo/` (admin, disponibilidad), `Horario/` (servicio y API), `Publico/CatalogoPublicoTest`. |
 | `phpunit.xml` | Pruebas contra PostgreSQL real, base `cafeterias_test` (forzada también en `$_SERVER`). |
 | `pint.json`, `phpstan.neon` | Estilo (preset laravel) y análisis estático (nivel 6). |
 | `Dockerfile` | Multi-etapa: `base` (PHP-FPM 8.4 + `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `opcache`), `dev` (`artisan serve --no-reload`, 4 workers, usuario `app`), `prod` (Composer sin dev, OPcache, PHP-FPM, `www-data`). |
@@ -154,11 +161,19 @@ Estructura destino de `src/`: `reglas/06-frontend-react.md`.
 | `GET·POST /api/app/usuarios`, `GET·PATCH /api/app/usuarios/{uuid}`, `POST …/{uuid}/desactivar·activar` | Personal con `usuarios.gestionar`, `empresa` | Personal de su empresa |
 | `GET·POST /api/plataforma/empresas`, `GET·PATCH …/{uuid}`, `POST …/{uuid}/suspender·reactivar` | Superadmin (`can:plataforma`) | Empresas |
 
-Grupos pendientes (`/api/public`, `/api/cliente`): `reglas/04-api-rest.md`.
+| `GET /api/public/empresas` · `GET /api/public/empresas/{slug}` | Público | Empresas activas · detalle con `horario` (abierto, acepta pedidos, cierra a, próxima apertura) |
+| `GET /api/public/empresas/{slug}/categorias·productos·horario` · `GET …/productos/{uuid}/imagen` | Público, `empresa` | Catálogo visible, horario semanal y cierres, imagen |
+| `apiResource /api/app/categorias·productos·mesas` | `catalogo.ver` / `catalogo.gestionar` | CRUD del catálogo y mesas |
+| `POST·DELETE /api/app/productos/{uuid}/imagen` · `PATCH …/disponibilidad` | `catalogo.gestionar` · `disponibilidad.gestionar` | Imagen · agotado y stock |
+| `GET·POST /api/app/mesas/{uuid}/bloqueos` · `DELETE /api/app/bloqueos/{uuid}` | `disponibilidad.gestionar` | Bloqueos por franja |
+| `GET·PUT /api/app/horario` · `GET·POST·DELETE /api/app/cierres-especiales` · `GET·PATCH /api/app/configuracion` | `configuracion.gestionar` (lectura de horario: `catalogo.ver`) | Horario, cierres y parámetros |
+
+Grupo pendiente (`/api/cliente`): `reglas/04-api-rest.md`.
 
 ## Datos y contratos clave
 
-- Base: tablas de Fase 2 + framework + `btree_gist`. Catálogo, pedidos y reservas: Fases 3–5.
+- Base: tablas de Fases 2–3 + framework + `btree_gist`. Pedidos y reservas: Fases 4–5.
+- `ResolveEmpresa` resuelve el `slug` aunque la acción no tipe `Empresa`; el route model binding corre antes que el middleware, por eso cada Policy verifica la empresa (`VerificaEmpresa`).
 - Contrato de error `{message, code, errors?}` implementado (`ApiExceptionRenderer`, códigos en `CodigoError`).
 - Usuarios de prueba por rol y empresa: `README.md`.
 

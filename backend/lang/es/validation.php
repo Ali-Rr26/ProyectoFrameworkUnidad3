@@ -2,16 +2,29 @@
 
 // Mensajes en español formal (reglas/09). Solo las reglas que usa la API.
 return [
+    'after' => 'El campo :attribute debe ser posterior a :date.',
+    'after_or_equal' => 'El campo :attribute debe ser igual o posterior a :date.',
     'accepted' => 'Debe aceptar :attribute.',
     'array' => 'El campo :attribute debe ser una lista.',
     'boolean' => 'El campo :attribute debe ser verdadero o falso.',
     'confirmed' => 'La confirmación de :attribute no coincide.',
     'date' => 'El campo :attribute debe ser una fecha válida.',
     'date_format' => 'El campo :attribute debe tener el formato :format.',
+    'decimal' => 'El campo :attribute debe tener :decimal decimales.',
+    'dimensions' => 'La imagen :attribute tiene dimensiones no válidas.',
+    'distinct' => 'El campo :attribute tiene un valor repetido.',
     'digits' => 'El campo :attribute debe tener :digits dígitos.',
+    'between' => [
+        'mimetypes' => 'El archivo :attribute debe ser de tipo: :values.',
+        'numeric' => 'El campo :attribute debe estar entre :min y :max.',
+    ],
     'email' => 'El campo :attribute debe ser un correo electrónico válido.',
     'exists' => 'El valor seleccionado en :attribute no existe.',
     'in' => 'El valor seleccionado en :attribute no es válido.',
+    'file' => 'El campo :attribute debe ser un archivo.',
+    'gt' => [
+        'numeric' => 'El campo :attribute debe ser mayor que :value.',
+    ],
     'integer' => 'El campo :attribute debe ser un número entero.',
     'max' => [
         'numeric' => 'El campo :attribute no debe ser mayor que :max.',
@@ -36,6 +49,7 @@ return [
     'prohibited' => 'El campo :attribute no está permitido.',
     'regex' => 'El formato de :attribute no es válido.',
     'required' => 'El campo :attribute es obligatorio.',
+    'required_without' => 'El campo :attribute es obligatorio cuando no se envía :values.',
     'string' => 'El campo :attribute debe ser texto.',
     'timezone' => 'El campo :attribute debe ser una zona horaria válida.',
     'unique' => 'El valor de :attribute ya está registrado.',
@@ -43,6 +57,9 @@ return [
 
     'attributes' => [
         'nombre' => 'nombre',
+        'between' => [
+            'numeric' => 'El campo :attribute debe estar entre :min y :max.',
+        ],
         'email' => 'correo electrónico',
         'telefono' => 'teléfono',
         'password' => 'contraseña',
@@ -54,5 +71,21 @@ return [
         'zona_horaria' => 'zona horaria',
         'token' => 'token',
         'administrador' => 'administrador',
+        'categoria' => 'categoría',
+        'descripcion' => 'descripción',
+        'precio' => 'precio',
+        'stock' => 'stock',
+        'disponible' => 'disponible',
+        'imagen' => 'imagen',
+        'numero' => 'número',
+        'capacidad' => 'capacidad',
+        'zona' => 'zona',
+        'activa' => 'activa',
+        'orden' => 'orden',
+        'inicio' => 'inicio',
+        'fin' => 'fin',
+        'motivo' => 'motivo',
+        'fecha' => 'fecha',
+        'dias' => 'días',
     ],
 ];

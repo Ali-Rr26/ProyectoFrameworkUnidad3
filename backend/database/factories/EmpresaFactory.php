@@ -26,6 +26,18 @@ class EmpresaFactory extends Factory
         ];
     }
 
+    /** Configuración y horario por defecto (08:00–19:00 todos los días), como el alta real. */
+    public function conHorario(string $apertura = '08:00', string $cierre = '19:00'): static
+    {
+        return $this->afterCreating(function (Empresa $empresa) use ($apertura, $cierre): void {
+            $empresa->configuracion()->create();
+            $empresa->horarios()->createMany(array_map(
+                fn (int $dia): array => ['dia_semana' => $dia, 'apertura' => $apertura, 'cierre' => $cierre],
+                range(1, 7),
+            ));
+        });
+    }
+
     public function suspendida(): static
     {
         return $this->state(['activa' => false]);
