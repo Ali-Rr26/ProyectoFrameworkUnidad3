@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\EmpresaActual;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -22,15 +23,9 @@ class ResolveEmpresa
 
     public function handle(Request $request, Closure $next): Response
     {
-        $empresa = $request->route('empresa');
-
-        if ($empresa instanceof Empresa) {
-            if (! $empresa->activa) {
-                throw new NotFoundHttpException;
-            }
-        } else {
-            $empresa = $this->empresaDelPersonal($request);
-        }
+        $empresa = $request->route()?->hasParameter('empresa')
+            ? $this->empresaDeLaRuta($request)
+            : $this->empresaDelPersonal($request);
 
         $this->empresaActual->establecer($empresa);
 
@@ -40,6 +35,28 @@ class ResolveEmpresa
             // Evita que la empresa sobreviva a la petición en procesos de larga vida y pruebas.
             $this->empresaActual->limpiar();
         }
+    }
+
+    /**
+     * `{empresa:slug}` de la URL. Se resuelve aquí si el controlador no la enlazó, para
+     * no depender de la firma de cada acción; inexistente o suspendida → 404.
+     */
+    private function empresaDeLaRuta(Request $request): Empresa
+    {
+        /** @var Route $ruta */
+        $ruta = $request->route();
+        $empresa = $ruta->parameter('empresa');
+
+        if (! $empresa instanceof Empresa) {
+            $empresa = Empresa::query()->where($ruta->bindingFieldFor('empresa') ?? 'slug', $empresa)->first();
+            $ruta->setParameter('empresa', $empresa);
+        }
+
+        if ($empresa === null || ! $empresa->activa) {
+            throw new NotFoundHttpException;
+        }
+
+        return $empresa;
     }
 
     private function empresaDelPersonal(Request $request): Empresa

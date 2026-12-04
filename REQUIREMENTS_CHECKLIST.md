@@ -19,9 +19,9 @@
 
 | Ítem | Valor |
 |---|---|
-| **Fase actual** | Fase 2 completada (rama `feature/multiempresa-autenticacion-roles`) · Fase 3 por iniciar |
-| **Última tarea completada** | Fase 2 backend: multiempresa, Sanctum SPA, RBAC, plataforma y personal — 40 pruebas en verde (2026-12-04) |
-| **Siguiente tarea** | Fase 3: migraciones de `categorias`, `productos`, `mesas` y `HorarioService` |
+| **Fase actual** | Fase 3 completada (rama `feature/catalogo-mesas-horario`) · Fase 4 por iniciar |
+| **Última tarea completada** | Fase 3 backend: catálogo, mesas, bloqueos, horario y endpoints públicos — 74 pruebas en verde (2026-12-04) |
+| **Siguiente tarea** | Fase 4: migraciones de `pedidos`, `pedido_items`, `pagos`, `historial_estados` y `PedidoService` |
 | **Bloqueadores** | Ninguno |
 | **Pendiente de confirmar** | Valores por defecto de `PLAN_IMPLEMENTACION.md` §0 (límite de grupo 6, reserva 90 min, cancelación 2 h, pedido sin pago 30 min) |
 
@@ -91,12 +91,15 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 
 > Lo que cada empresa ofrece y cuándo atiende (§1.2, §1.4).
 
-- [ ] Migraciones `categorias`, `productos`, `mesas` (únicos compuestos, `CHECK`)
-- [ ] CRUD catálogo y mesas (Administrador); disponibilidad/agotado y bloqueos (Supervisor)
-- [ ] Horario y cierres por empresa; `HorarioService`
-- [ ] Endpoints públicos: empresas activas, catálogo y horario por `slug`
-- [ ] Imágenes de productos en disco privado/público según corresponda
-- [ ] Pruebas: CRUD, permisos, horario en 18:30 y 19:00 exactos, aislamiento
+- [x] Migraciones `categorias`, `productos`, `mesas`, `bloqueos_mesa`: únicos compuestos `(empresa_id, slug|numero)`, FK compuestas `(empresa_id, categoria_id)` y `(empresa_id, mesa_id)`, `CHECK` de precio, stock, capacidad y franja; `tstzrange` con índice GiST
+- [x] CRUD de categorías, productos y mesas (Administrador, `catalogo.gestionar`); slug único por empresa; categoría con productos no se elimina (409); cambios de precio auditados
+- [x] Disponibilidad: agotado/disponible y stock (`InventarioService`) y bloqueos de mesa por franja (`MesaService`), Supervisor con `disponibilidad.gestionar`, auditados
+- [x] Horario semanal, cierres especiales y parámetros por empresa (`configuracion.gestionar`), auditados
+- [x] `HorarioService`: abierto, acepta pedidos (corte configurable), franja válida para reservas, próxima apertura, estado para el indicador; zona horaria de la empresa; `FueraDeHorarioException` → 403 `FUERA_DE_HORARIO`
+- [x] Endpoints públicos: empresas activas, detalle con estado de atención, categorías, productos (filtros `categoria`, `buscar`, `disponible`) y horario por `slug`
+- [x] Imágenes de productos en disco **privado** (`empresas/{id}/productos/`), validadas por MIME, tamaño (2 MB) y dimensiones, servidas por la API con caché inmutable (`?v=`)
+- [x] Seeder de catálogo y 7 mesas por empresa de demostración (idempotente)
+- [x] Pruebas: CRUD, permisos por rol, 422, aislamiento A ↔ B, horario en 18:30 y 19:00 exactos, cierres, próxima apertura, imágenes (34 pruebas nuevas)
 
 ## Fase 4 · Pedidos y pagos
 

@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TieneUuid;
 use Database\Factories\EmpresaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,18 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Empresa extends Model
 {
     /** @use HasFactory<EmpresaFactory> */
-    use HasFactory, HasUuids;
-
-    /** @return list<string> */
-    public function uniqueIds(): array
-    {
-        return ['uuid'];
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'uuid';
-    }
+    use HasFactory, TieneUuid;
 
     protected function casts(): array
     {
@@ -61,6 +50,24 @@ class Empresa extends Model
     public function cierresEspeciales(): HasMany
     {
         return $this->hasMany(CierreEspecial::class);
+    }
+
+    /** @return HasMany<Categoria, $this> */
+    public function categorias(): HasMany
+    {
+        return $this->hasMany(Categoria::class);
+    }
+
+    /** @return HasMany<Producto, $this> */
+    public function productos(): HasMany
+    {
+        return $this->hasMany(Producto::class);
+    }
+
+    /** @return HasMany<Mesa, $this> */
+    public function mesas(): HasMany
+    {
+        return $this->hasMany(Mesa::class);
     }
 
     /** @return HasMany<AuditLog, $this> */

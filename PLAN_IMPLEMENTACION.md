@@ -80,13 +80,13 @@ actualizado.
 
 **Listo cuando:** la matriz 4.9.4 y el aislamiento están cubiertos por pruebas.
 
-### Fase 3 — Catálogo, horario y mesas
+### Fase 3 — Catálogo, horario y mesas ✅ (completada 2026-12-04)
 
 1. Migraciones: `categorias`, `productos`, `mesas` con `empresa_id`, únicos compuestos y `CHECK`.
 2. CRUD de catálogo y mesas (Administrador), disponibilidad/agotado y bloqueos (Supervisor).
 3. Configuración de horario y cierres por empresa; servicio `HorarioService` (¿está abierto?, próximo horario, ¿franja válida?).
 4. Endpoints públicos: listado de empresas activas, catálogo y horario por `slug`.
-5. Subida de imágenes de productos (`empresas/{id}/productos/`).
+5. Subida de imágenes de productos (`empresas/{id}/productos/`, disco privado servido por la API).
 6. Pruebas de CRUD, permisos, horario (incluido 18:30 y 19:00 exactos) y aislamiento.
 
 ### Fase 4 — Pedidos y pagos

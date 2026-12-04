@@ -21,4 +21,5 @@ enum CodigoError: string
     case EmpresaSuspendida = 'EMPRESA_SUSPENDIDA';
     case SinEmpresa = 'SIN_EMPRESA';
     case OperacionNoPermitida = 'OPERACION_NO_PERMITIDA';
+    case FueraDeHorario = 'FUERA_DE_HORARIO';
 }

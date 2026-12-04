@@ -4,7 +4,7 @@ namespace App\Policies;
 
 use App\Enums\Permiso;
 use App\Models\User;
-use App\Support\EmpresaActual;
+use App\Policies\Concerns\VerificaEmpresa;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -14,7 +14,7 @@ use Illuminate\Auth\Access\Response;
  */
 class UserPolicy
 {
-    public function __construct(private readonly EmpresaActual $empresaActual) {}
+    use VerificaEmpresa;
 
     public function viewAny(User $actor): bool
     {
@@ -45,17 +45,5 @@ class UserPolicy
     public function cambiarEstado(User $actor, User $user): Response
     {
         return $this->update($actor, $user);
-    }
-
-    private function permitirSi(bool $condicion): Response
-    {
-        return $condicion ? Response::allow() : Response::deny();
-    }
-
-    private function deLaEmpresa(User $user): ?Response
-    {
-        return $user->empresa_id !== null && $user->empresa_id === $this->empresaActual->id()
-            ? null
-            : Response::denyAsNotFound();
     }
 }

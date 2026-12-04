@@ -1,4 +1,4 @@
-# ANÁLISIS FUNCIONAL — Plataforma Cafeterías al cierre de la Fase 2
+# ANÁLISIS FUNCIONAL — Plataforma Cafeterías al cierre de la Fase 3
 
 > Informe de brecha: qué le falta al sistema para operar **varias cafeterías reales**
 > (pedidos, pagos y reservas aislados por empresa), según la especificación.
@@ -28,8 +28,8 @@ empresa pertenece y quién lo usa.
 |---|---|---|
 | Registrar una cafetería (empresa) | 🟡 API lista (Superadmin) | Pantallas (Fase 7) |
 | Iniciar sesión con un rol | 🟡 API lista (Sanctum SPA, 5 roles, matriz §4.9.4) | Pantallas de login y registro (Fase 7) |
-| Ver el catálogo de una cafetería | ❌ | Catálogo por empresa + endpoint público por `slug` (Fase 3) |
-| Saber si la cafetería está abierta | ❌ | Horario por empresa + `HorarioService` (Fase 3) |
+| Ver el catálogo de una cafetería | 🟡 API pública lista | Pantallas (Fases 6–7) |
+| Saber si la cafetería está abierta | 🟡 API lista (`estado` con próxima apertura) | Indicador en la interfaz (Fase 6) |
 | Hacer y pagar un pedido | ❌ | Pedidos, stock, pagos, pasarela simulada (Fase 4) |
 | Reservar una mesa | ❌ | Mesas, reservas, restricción de solapamiento (Fases 3 y 5) |
 | Recibir correos | 🟡 Infraestructura lista (cola + Mailpit) | Notificaciones de cada evento (Fases 2, 4, 5) |
@@ -81,7 +81,7 @@ rehacerla.
 > **Regla de negocio:** el registro público siempre crea Clientes; nadie se asigna un
 > rol igual o superior al propio; el último Superadmin no se puede desactivar.
 
-### 3.3 Catálogo y mesas — 🔴 CRÍTICO
+### 3.3 Catálogo y mesas — ✅ Backend completo (Fase 3)
 
 | Capa | Falta implementar |
 |---|---|
@@ -89,7 +89,7 @@ rehacerla.
 | Frontend | Catálogo público responsivo; administración de productos y mesas. |
 | Datos | `categorias`, `productos` (`precio numeric(10,2)`, `stock` nullable, `disponible`), `mesas` (`capacidad`, `zona`). Únicos compuestos por empresa. |
 
-### 3.4 Horario de atención — 🟠 ALTO
+### 3.4 Horario de atención — ✅ Backend completo (Fase 3); falta usarlo en pedidos y reservas
 
 | Capa | Falta implementar |
 |---|---|
@@ -160,7 +160,7 @@ rehacerla.
 |---|---|---|---|
 | Infraestructura Docker y calidad | Fase 1 ✅ | Fase 1 ✅ | ✅ |
 | Multiempresa + roles + autenticación | Fase 2 ✅ | Fase 7 | 🔴 |
-| Catálogo, mesas, horario | Fase 3 | Fases 6–7 | 🔴 |
+| Catálogo, mesas, horario | Fase 3 ✅ | Fases 6–7 | 🔴 |
 | Pedidos y pagos | Fase 4 | Fase 7 | 🔴 |
 | Reservas | Fase 5 | Fase 7 | 🟠 |
 | Correos | Fases 2, 4, 5 | — | 🟠 |
@@ -200,4 +200,8 @@ empresa**: es una plataforma mínima funcional real.
   variable del proceso y Laravel la leía antes que `phpunit.xml`; ahora se fuerza también
   en `$_SERVER`. Si la base de desarrollo quedó vacía, ejecutar `migrate:fresh --seed`.
 - **`usuarios.ver` de Operador/Supervisor y perfil propio:** pendientes (Fases 4–5 y 7).
+- **Imágenes y límite `api` (60/min por IP):** cada imagen del catálogo cuenta para el límite;
+  con páginas de 20 productos y caché inmutable del navegador es suficiente, pero si el
+  catálogo público crece conviene un limitador propio para imágenes.
+- **Eliminar mesas con reservas:** se resolverá en la Fase 5 (FK `restrict` → desactivar).
 - ~~**Sin control de versiones**~~ resuelto: repositorio git inicializado (2026-12-04).

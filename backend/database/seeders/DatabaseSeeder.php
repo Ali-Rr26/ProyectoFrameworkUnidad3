@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
         $this->call([RolesYPermisosSeeder::class, SuperadminSeeder::class]);
 
         if (! app()->isProduction()) {
-            $this->call(EmpresasDemoSeeder::class);
+            $this->call([EmpresasDemoSeeder::class, CatalogoDemoSeeder::class]);
         }
     }
 }
