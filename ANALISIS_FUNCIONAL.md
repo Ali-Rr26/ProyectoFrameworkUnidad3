@@ -1,4 +1,4 @@
-# ANÁLISIS FUNCIONAL — Plataforma Cafeterías al cierre de la Fase 1
+# ANÁLISIS FUNCIONAL — Plataforma Cafeterías al cierre de la Fase 2
 
 > Informe de brecha: qué le falta al sistema para operar **varias cafeterías reales**
 > (pedidos, pagos y reservas aislados por empresa), según la especificación.
@@ -26,8 +26,8 @@ empresa pertenece y quién lo usa.
 
 | ¿Ya se puede…? | Respuesta | Qué falta |
 |---|---|---|
-| Registrar una cafetería (empresa) | ❌ | Tabla `empresas` + área de plataforma (Fase 2) |
-| Iniciar sesión con un rol | ❌ | Roles, permisos, Sanctum SPA (Fase 2) |
+| Registrar una cafetería (empresa) | 🟡 API lista (Superadmin) | Pantallas (Fase 7) |
+| Iniciar sesión con un rol | 🟡 API lista (Sanctum SPA, 5 roles, matriz §4.9.4) | Pantallas de login y registro (Fase 7) |
 | Ver el catálogo de una cafetería | ❌ | Catálogo por empresa + endpoint público por `slug` (Fase 3) |
 | Saber si la cafetería está abierta | ❌ | Horario por empresa + `HorarioService` (Fase 3) |
 | Hacer y pagar un pedido | ❌ | Pedidos, stock, pagos, pasarela simulada (Fase 4) |
@@ -56,7 +56,7 @@ empresa pertenece y quién lo usa.
 
 Cada bloque indica **Backend**, **Frontend**, **Datos** y la prioridad.
 
-### 3.1 Multiempresa (tenants) — 🔴 CRÍTICO (bloquea todo)
+### 3.1 Multiempresa (tenants) — ✅ Backend completo (Fase 2)
 
 Sin este bloque, cualquier tabla de negocio se crearía sin aislamiento y habría que
 rehacerla.
@@ -70,7 +70,7 @@ rehacerla.
 > **Regla de negocio:** ninguna empresa ve datos de otra; solo el Superadmin ve todas
 > (§1.8). Toda funcionalidad posterior incluye una prueba de aislamiento A ↔ B.
 
-### 3.2 Usuarios, roles y permisos — 🔴 CRÍTICO
+### 3.2 Usuarios, roles y permisos — ✅ Backend completo (Fase 2); falta perfil propio y frontend
 
 | Capa | Falta implementar |
 |---|---|
@@ -159,7 +159,7 @@ rehacerla.
 | Funcionalidad | Backend | Frontend | Prioridad |
 |---|---|---|---|
 | Infraestructura Docker y calidad | Fase 1 ✅ | Fase 1 ✅ | ✅ |
-| Multiempresa + roles + autenticación | Fase 2 | Fase 7 | 🔴 |
+| Multiempresa + roles + autenticación | Fase 2 ✅ | Fase 7 | 🔴 |
 | Catálogo, mesas, horario | Fase 3 | Fases 6–7 | 🔴 |
 | Pedidos y pagos | Fase 4 | Fase 7 | 🔴 |
 | Reservas | Fase 5 | Fase 7 | 🟠 |
@@ -195,6 +195,9 @@ empresa**: es una plataforma mínima funcional real.
   `prod` con PHP-FPM.
 - **`composer install` en cada arranque del backend:** añade segundos al inicio a
   cambio de mantener `vendor/` sincronizado.
-- **Modelo `User` y seeders por defecto de Laravel:** se reemplazan en la Fase 2 antes
-  de crear datos.
+- ~~**Modelo `User` y seeders por defecto**~~ resuelto en la Fase 2.
+- **Pruebas sobre la base de desarrollo (corregido):** Docker define `DB_DATABASE` como
+  variable del proceso y Laravel la leía antes que `phpunit.xml`; ahora se fuerza también
+  en `$_SERVER`. Si la base de desarrollo quedó vacía, ejecutar `migrate:fresh --seed`.
+- **`usuarios.ver` de Operador/Supervisor y perfil propio:** pendientes (Fases 4–5 y 7).
 - ~~**Sin control de versiones**~~ resuelto: repositorio git inicializado (2026-12-04).

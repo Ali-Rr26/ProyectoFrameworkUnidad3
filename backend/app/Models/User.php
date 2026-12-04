@@ -2,31 +2,107 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Permiso;
+use App\Enums\Rol;
+use App\Notifications\RestablecerContrasena;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+/**
+ * Tabla global (spec §1.8): `empresa_id` solo para el personal. El aislamiento del
+ * personal se verifica en UserPolicy, no con EmpresaScope, porque los Clientes son
+ * compartidos entre empresas.
+ */
+#[Fillable(['nombre', 'email', 'telefono', 'password', 'role_id', 'empresa_id', 'is_active'])]
+#[Hidden(['id', 'password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasUuids, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    /** El rol se usa en cada autorización: se carga siempre junto al usuario. */
+    protected $with = ['role'];
+
+    /** @var list<string>|null Permisos cacheados durante la petición (spec §4.9.6). */
+    private ?array $permisosCache = null;
+
+    /** @return list<string> */
+    public function uniqueIds(): array
+    {
+        return ['uuid'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
+    }
+
+    /** @return Attribute<string, string> */
+    protected function email(): Attribute
+    {
+        return Attribute::make(set: fn (string $value): string => mb_strtolower(trim($value)));
+    }
+
+    /** @return BelongsTo<Role, $this> */
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    /** @return BelongsTo<Empresa, $this> */
+    public function empresa(): BelongsTo
+    {
+        return $this->belongsTo(Empresa::class);
+    }
+
+    /** @return HasMany<AuditLog, $this> */
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+
+    /** @return list<string> */
+    public function permisos(): array
+    {
+        return $this->permisosCache ??= $this->role->permissions()->pluck('slug')->all();
+    }
+
+    public function tienePermiso(Permiso $permiso): bool
+    {
+        return in_array($permiso->value, $this->permisos(), true);
+    }
+
+    /** Única comprobación de rol permitida: la usa Gate::before (spec §4.9.6). */
+    public function esSuperadmin(): bool
+    {
+        return $this->role->esRol(Rol::Superadmin);
+    }
+
+    public function nivel(): int
+    {
+        return $this->role->nivel;
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new RestablecerContrasena($token));
     }
 }

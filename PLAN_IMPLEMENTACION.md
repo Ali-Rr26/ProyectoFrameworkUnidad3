@@ -66,7 +66,7 @@ actualizado.
 
 **Listo cuando:** `docker compose up -d` levanta todo; `--build backend` y `--build frontend` funcionan por separado; `GET /up` responde 200; Mailpit abre en `:8025`.
 
-### Fase 2 — Empresas, autenticación, roles y aislamiento
+### Fase 2 — Empresas, autenticación, roles y aislamiento ✅ (completada 2026-12-04)
 
 1. Migraciones: `empresas`, `roles`, `permissions`, `permission_role`, `users` (`role_id`, `empresa_id` nullable con `CHECK`, `is_active`), `audit_logs`, `configuraciones`, `horarios_atencion`, `cierres_especiales`.
 2. Trait `BelongsToEmpresa`, `EmpresaScope`, `EmpresaActual` y el único middleware propio `ResolveEmpresa` (incluye empresa suspendida). Limitadores `auth`/`api` y Gate `plataforma` (ver `reglas/05-middleware.md`).
@@ -75,7 +75,7 @@ actualizado.
 5. Recuperación de contraseña (correo vía Mailpit).
 6. Plataforma (Superadmin): CRUD de empresas, alta con primer Administrador en transacción, suspender/reactivar.
 7. Gestión de personal por empresa con reglas 4.9.5 (sin escalada, último Superadmin, revocación de sesiones).
-8. Rate limiting: login 5/min, registro 3/min, API 60/min por usuario.
+8. Rate limiting: credenciales (login, registro, recuperación) 5/min por IP + correo (`reglas/05`), API 60/min por usuario.
 9. Pruebas: 401/403/404 por rol, escalada, **aislamiento entre empresa A y B en cada endpoint**.
 
 **Listo cuando:** la matriz 4.9.4 y el aislamiento están cubiertos por pruebas.

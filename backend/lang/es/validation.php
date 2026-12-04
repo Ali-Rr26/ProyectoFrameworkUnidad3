@@ -1,0 +1,58 @@
+<?php
+
+// Mensajes en español formal (reglas/09). Solo las reglas que usa la API.
+return [
+    'accepted' => 'Debe aceptar :attribute.',
+    'array' => 'El campo :attribute debe ser una lista.',
+    'boolean' => 'El campo :attribute debe ser verdadero o falso.',
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'date' => 'El campo :attribute debe ser una fecha válida.',
+    'date_format' => 'El campo :attribute debe tener el formato :format.',
+    'digits' => 'El campo :attribute debe tener :digits dígitos.',
+    'email' => 'El campo :attribute debe ser un correo electrónico válido.',
+    'exists' => 'El valor seleccionado en :attribute no existe.',
+    'in' => 'El valor seleccionado en :attribute no es válido.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'max' => [
+        'numeric' => 'El campo :attribute no debe ser mayor que :max.',
+        'string' => 'El campo :attribute no debe tener más de :max caracteres.',
+        'array' => 'El campo :attribute no debe tener más de :max elementos.',
+        'file' => 'El archivo :attribute no debe pesar más de :max kilobytes.',
+    ],
+    'min' => [
+        'numeric' => 'El campo :attribute debe ser al menos :min.',
+        'string' => 'El campo :attribute debe tener al menos :min caracteres.',
+        'array' => 'El campo :attribute debe tener al menos :min elementos.',
+        'file' => 'El archivo :attribute debe pesar al menos :min kilobytes.',
+    ],
+    'numeric' => 'El campo :attribute debe ser un número.',
+    'password' => [
+        'letters' => 'La :attribute debe contener al menos una letra.',
+        'mixed' => 'La :attribute debe contener mayúsculas y minúsculas.',
+        'numbers' => 'La :attribute debe contener al menos un número.',
+        'symbols' => 'La :attribute debe contener al menos un símbolo.',
+        'uncompromised' => 'La :attribute aparece en una filtración de datos. Elija otra.',
+    ],
+    'prohibited' => 'El campo :attribute no está permitido.',
+    'regex' => 'El formato de :attribute no es válido.',
+    'required' => 'El campo :attribute es obligatorio.',
+    'string' => 'El campo :attribute debe ser texto.',
+    'timezone' => 'El campo :attribute debe ser una zona horaria válida.',
+    'unique' => 'El valor de :attribute ya está registrado.',
+    'uuid' => 'El campo :attribute debe ser un identificador válido.',
+
+    'attributes' => [
+        'nombre' => 'nombre',
+        'email' => 'correo electrónico',
+        'telefono' => 'teléfono',
+        'password' => 'contraseña',
+        'recordar' => 'recordar sesión',
+        'rol' => 'rol',
+        'slug' => 'identificador web',
+        'ruc' => 'RUC',
+        'direccion' => 'dirección',
+        'zona_horaria' => 'zona horaria',
+        'token' => 'token',
+        'administrador' => 'administrador',
+    ],
+];

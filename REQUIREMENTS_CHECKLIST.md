@@ -19,9 +19,9 @@
 
 | Ítem | Valor |
 |---|---|
-| **Fase actual** | Fase 1 completada · Fase 2 por iniciar |
-| **Última tarea completada** | Reglas del proyecto (`reglas/`) y documentos de seguimiento adaptados (2026-12-04) |
-| **Siguiente tarea** | Fase 2: migraciones de `empresas`, roles y permisos |
+| **Fase actual** | Fase 2 completada (rama `feature/multiempresa-autenticacion-roles`) · Fase 3 por iniciar |
+| **Última tarea completada** | Fase 2 backend: multiempresa, Sanctum SPA, RBAC, plataforma y personal — 40 pruebas en verde (2026-12-04) |
+| **Siguiente tarea** | Fase 3: migraciones de `categorias`, `productos`, `mesas` y `HorarioService` |
 | **Bloqueadores** | Ninguno |
 | **Pendiente de confirmar** | Valores por defecto de `PLAN_IMPLEMENTACION.md` §0 (límite de grupo 6, reserva 90 min, cancelación 2 h, pedido sin pago 30 min) |
 
@@ -61,27 +61,31 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] `php artisan migrate` (incluye `btree_gist`)
 - [x] Backend: PHPUnit 2/2, Pint y Larastan nivel 6 sin errores
 - [x] Frontend: Vitest 2/2, ESLint, `tsc`, `vite build` sin errores
-- [x] Base de pruebas `cafeterias_test` creada automáticamente
+- [x] Base de pruebas `cafeterias_test` creada automáticamente (corregido en Fase 2: `phpunit.xml` ahora fuerza `DB_DATABASE` también en `$_SERVER`; antes Docker hacía que las pruebas usaran la base de desarrollo)
 - [x] CORS restringido a `FRONTEND_URL` con credenciales
 
 ## Fase 2 · Empresas, autenticación, roles y aislamiento
 
 > Base multiempresa y seguridad (§1.8, §4.8, §4.9; `reglas/05`, `reglas/08`).
 
-- [ ] Migraciones: `empresas`, `roles`, `permissions`, `permission_role`, ajuste de `users` (`uuid`, `role_id`, `empresa_id` con `CHECK`, `is_active`), `audit_logs`, `configuraciones`, `horarios_atencion`, `cierres_especiales`
-- [ ] Modelos con relaciones en ambos sentidos, `uuid` como clave de ruta
-- [ ] `EmpresaActual`, `EmpresaScope`, trait `BelongsToEmpresa`
-- [ ] Middleware `ResolveEmpresa` (alias `empresa`) con sus pruebas
-- [ ] Enum `Permiso`, Gates, `Gate::before` (Superadmin), Gate `plataforma`
-- [ ] Limitadores `auth` y `api`; `statefulApi()`
-- [ ] Seeders idempotentes: roles, permisos, matriz §4.9.4, Superadmin desde `.env`, 2 empresas con personal de cada rol, clientes
-- [ ] `php artisan migrate:fresh --seed` funciona desde cero
-- [ ] Auth: `csrf-cookie`, login (rechaza inactivos y empresa suspendida), logout, registro (siempre Cliente), `GET /api/auth/me`
-- [ ] Recuperación de contraseña (correo en Mailpit)
-- [ ] Plataforma: CRUD de empresas, alta con primer Administrador (transacción), suspender/reactivar
-- [ ] Gestión de personal con reglas §4.9.5 (sin escalada, último Superadmin, revocación de sesiones)
-- [ ] Formato de error único (`{message, code, errors?}`)
-- [ ] Pruebas: 401/403/404 por rol, escalada de privilegios, **aislamiento empresa A ↔ B**
+- [x] Migraciones: `empresas`, `roles`, `permissions`, `permission_role`, ajuste de `users` (`uuid`, `nombre`, `telefono`, `role_id`, `empresa_id`, `is_active`), `audit_logs`, `configuraciones`, `horarios_atencion`, `cierres_especiales`
+- [x] Regla «personal con empresa; Clientes y Superadmin sin empresa» en la base con *trigger* (un `CHECK` no puede consultar `roles`) — probada
+- [x] Modelos con relaciones en ambos sentidos, `uuid` como clave de ruta; el `id` no sale de la API
+- [x] `EmpresaActual` (scoped, se limpia al terminar la petición), `EmpresaScope`, trait `BelongsToEmpresa`
+- [x] Middleware `ResolveEmpresa` (alias `empresa`) con sus pruebas: slug inexistente/suspendida → 404, personal sin empresa → 403 `SIN_EMPRESA`, suspendida → 403 `EMPRESA_SUSPENDIDA`, `empresa_id` enviado se ignora
+- [x] Enum `Permiso` y `Rol` (matriz §4.9.4), una Gate por permiso, `Gate::before` (Superadmin), Gate `plataforma`
+- [x] Limitadores `auth` (5/min IP + correo) y `api` (60/min usuario o IP); `statefulApi()`
+- [x] Seeders idempotentes: roles, permisos, matriz §4.9.4, Superadmin desde `.env`, 2 empresas con personal de cada rol, 2 clientes
+- [x] `php artisan migrate:fresh --seed` funciona desde cero; segundo `db:seed` sin duplicados; `migrate:rollback` de las 5 migraciones de la fase
+- [x] Auth: `csrf-cookie`, `POST /api/auth/login` (rechaza inactivos y empresa suspendida), `logout`, `register` (siempre Cliente), `GET /api/auth/me` (usuario, rol, permisos, empresa) — verificado también en vivo por el proxy de Vite
+- [x] Recuperación de contraseña: `forgot-password` (misma respuesta exista o no el correo) y `reset-password`; correo en cola recibido en Mailpit con enlace a la SPA
+- [x] Plataforma: listado paginado, alta con primer Administrador + configuración + horario por defecto (transacción, probada con rollback), edición, suspender (revoca sesiones del personal) y reactivar
+- [x] Gestión de personal con reglas §4.9.5: solo roles inferiores, nadie se modifica ni desactiva a sí mismo, último Superadmin protegido (con bloqueo), cambio de rol y desactivación revocan sesiones y tokens
+- [x] Auditoría por evento `AccionAuditable` + listener: login fallido, alta/edición/suspensión de empresas, alta, edición, cambio de rol, activación y desactivación de usuarios
+- [x] Formato de error único (`{message, code, errors?}`) para toda la API, mensajes en español formal (`lang/es`)
+- [x] Pruebas: 401/403/404 por rol, escalada de privilegios, **aislamiento empresa A ↔ B** (40 pruebas, 185 aserciones)
+- [ ] `usuarios.ver` de Operador/Supervisor (contacto de clientes que atienden): se implementa con pedidos y reservas (Fases 4–5). Hoy el listado de personal exige `usuarios.gestionar`
+- [ ] Perfil propio (editar datos y cambiar contraseña, §4.9.4): pendiente, se hará junto con las pantallas de la Fase 7
 
 ## Fase 3 · Catálogo, horario y mesas
 
