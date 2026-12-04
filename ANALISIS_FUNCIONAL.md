@@ -197,5 +197,4 @@ empresa**: es una plataforma mínima funcional real.
   cambio de mantener `vendor/` sincronizado.
 - **Modelo `User` y seeders por defecto de Laravel:** se reemplazan en la Fase 2 antes
   de crear datos.
-- **Sin control de versiones:** la carpeta aún no es un repositorio git; conviene
-  inicializarlo antes de la Fase 2.
+- ~~**Sin control de versiones**~~ resuelto: repositorio git inicializado (2026-12-04).

@@ -44,7 +44,7 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] Reglas del proyecto (`reglas/01`–`11`) con trazabilidad requisito → regla
 - [x] Middleware definidos: un único propio (`ResolveEmpresa`) y descartes justificados (`reglas/05`)
 - [x] Contrastes de la paleta medidos (`reglas/07`)
-- [ ] Repositorio git inicializado y primer commit (pendiente de autorización)
+- [x] Repositorio git inicializado y primer commit («Proyecto base», rama `main`)
 
 ## Fase 1 · Infraestructura y Docker ✅
 

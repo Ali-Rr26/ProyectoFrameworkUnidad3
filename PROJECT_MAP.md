@@ -143,4 +143,5 @@ Grupos de rutas previstos (`/api/auth`, `/api/public`, `/api/app`, `/api/cliente
 - Windows: Vite usa *polling* en Docker; los scripts `.sh` deben tener finales de línea LF (`.gitattributes` lo fuerza).
 - `backend/.env` se genera solo en el primer arranque; el `.env` raíz tiene la clave de la base (no versionado).
 - `queue` reinicia en bucle si faltan las tablas `jobs`: ejecutar `php artisan migrate` tras la primera instalación.
-- La carpeta todavía **no es un repositorio git**.
+- Repositorio git (rama `main`); el trabajo de cada fase va en ramas `feature/`, `fix/` o `chore/`.
+- `.codegraph/` (índice local de CodeGraph) no se versiona.

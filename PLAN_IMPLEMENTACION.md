@@ -55,7 +55,7 @@ Tailwind, Docker Compose. **Entorno:** solo local.
 Cada fase termina con linters sin errores, pruebas en verde y README
 actualizado.
 
-### Fase 1 — Infraestructura y Docker ✅ (completada 2026-12-04)
+### Fase 1 — Infraestructura y Docker ✅ (completada y reverificada 2026-12-04)
 
 1. Estructura: `backend/`, `frontend/`, `docker-compose.yml`, `.env.example`, `README.md`, `.gitignore`.
 2. Proyecto Laravel (`pdo_pgsql`) y proyecto Vite React-TS.
