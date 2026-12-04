@@ -17,9 +17,9 @@ Documentos: [`especificaciones_fullstack_laravel_react_postgresql.md`](especific
 ## Primera instalación
 
 ```bash
-cp .env.example .env          # y cambia DB_PASSWORD
+cp .env.example .env          # y cambie DB_PASSWORD
 docker compose up -d --build  # la primera vez instala dependencias (1–3 min)
-docker compose exec backend php artisan migrate
+docker compose exec backend php artisan migrate --seed   # tablas, roles, Superadmin y datos de demostración
 ```
 
 | Servicio | URL |
@@ -30,6 +30,21 @@ docker compose exec backend php artisan migrate
 | PostgreSQL | `localhost:5433` (usuario y clave del `.env`) |
 
 `backend/.env` se crea automáticamente desde `backend/.env.example` y genera su `APP_KEY` en el primer arranque.
+Ahí se definen `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` y `DEMO_PASSWORD` (cámbielos antes de sembrar).
+Reiniciar la base local: `docker compose exec backend php artisan migrate:fresh --seed`.
+
+### Usuarios de prueba
+
+Datos ficticios creados por los seeders (solo fuera de producción). Contraseña: `DEMO_PASSWORD`
+(por defecto `Cafeteria2026`); Superadmin: `SUPERADMIN_PASSWORD` (por defecto `Superadmin2026`).
+
+| Rol | Café Aroma (`cafe-aroma`) | La Esquina del Té (`esquina-del-te`) |
+|---|---|---|
+| Administrador | `admin@cafe-aroma.test` | `admin@esquina-del-te.test` |
+| Supervisor | `supervisor@cafe-aroma.test` | `supervisor@esquina-del-te.test` |
+| Operador | `operador@cafe-aroma.test` | `operador@esquina-del-te.test` |
+| Cliente (global) | `ana.cliente@correo.test`, `luis.cliente@correo.test` | (los mismos) |
+| Superadmin (plataforma) | `superadmin@cafeterias.test` | — |
 
 ## Servicios
 
@@ -68,7 +83,7 @@ Las migraciones **nunca** se ejecutan solas al arrancar.
 ## Calidad y pruebas
 
 ```bash
-# Backend
+# Backend (las pruebas usan la base cafeterias_test, nunca la de desarrollo)
 docker compose exec backend php artisan test
 docker compose exec backend composer lint      # Pint (estilo)
 docker compose exec backend composer analyse   # Larastan (análisis estático)

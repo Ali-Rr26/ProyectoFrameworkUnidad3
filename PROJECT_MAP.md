@@ -12,7 +12,7 @@
 > Convención: dominio en español (`Pedido`, `empresa_id`), términos del framework en
 > inglés (`Controller`, `useQuery`); textos para personas en español formal (usted).
 >
-> Actualizado contra el código al cierre de la **Fase 1** — 2026-12-04.
+> Actualizado contra el código al cierre de la **Fase 2** — 2026-12-04.
 
 ## Visión general
 
@@ -54,21 +54,42 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 
 | Ruta | Responsabilidad |
 |---|---|
-| `bootstrap/app.php` | Rutas `web`, `api`, `console` y salud `/up`; errores en JSON para `api/*`. Aquí se registrarán `statefulApi()`, los alias de middleware y los limitadores (`reglas/05`). |
-| `routes/api.php` | `GET /api/health`. |
+| `bootstrap/app.php` | Rutas y `/up`; `statefulApi()`; alias `empresa` → `ResolveEmpresa`; errores de `api/*` con `ApiExceptionRenderer`. |
+| `routes/api.php` | Grupos `auth`, `app`, `plataforma` y `health` (ver «Endpoints»). |
 | `routes/web.php` | `GET /` → JSON con nombre y URL de la API (el backend no sirve vistas). |
 | `routes/console.php` | Comandos y tareas programadas (vacío por ahora). |
 | `app/Http/Controllers/HealthController.php` | `GET /api/health`: `select 1` a PostgreSQL → `200 ok` o `503 degraded`, sin exponer el error. |
-| `app/Models/User.php` | Modelo por defecto de Laravel (se rehace en la Fase 2: rol, empresa, `uuid`, `HasApiTokens`). |
-| `app/Providers/AppServiceProvider.php` | Vacío (aquí irán Gates, `RateLimiter::for()`, `preventLazyLoading`). |
+| `app/Enums/` | `Permiso` (catálogo §4.9.3), `Rol` (nivel, si requiere empresa y matriz §4.9.4; fuente de los seeders), `CodigoError` (códigos del contrato de error). |
+| `app/Support/EmpresaActual.php` | Empresa de la petición (`scoped`); la fija solo `ResolveEmpresa` y se limpia al terminar. |
+| `app/Models/Scopes/EmpresaScope.php`, `Models/Concerns/BelongsToEmpresa.php` | Filtro global por empresa y asignación automática de `empresa_id` al crear. |
+| `app/Models/` | `Empresa`, `Role`, `Permission`, `User` (`uuid`, rol siempre cargado, permisos cacheados por petición), `AuditLog`, `Configuracion`, `HorarioAtencion`, `CierreEspecial`. |
+| `app/Http/Middleware/ResolveEmpresa.php` | Único middleware propio (`reglas/05`). |
+| `app/Http/Controllers/Auth/` | `SesionController` (login, me, logout), `RegistroController`, `ContrasenaController` (recuperación). |
+| `app/Http/Controllers/Plataforma/EmpresaController.php` | CRUD de empresas, suspender y reactivar (Superadmin). |
+| `app/Http/Controllers/App/UsuarioController.php` | Personal de la empresa actual. |
+| `app/Http/Controllers/Controller.php` | `AuthorizesRequests` y `porPagina()` (1–100, por defecto 20). |
+| `app/Http/Requests/{Auth,Empresas,Usuarios}/` | Validación; `ReglasUsuario` y `ReglasEmpresa` comparten reglas de formato. Los de personal autorizan antes de validar. |
+| `app/Http/Resources/` | `UserResource`, `PerfilResource` (+ permisos), `EmpresaResource`. |
+| `app/Policies/` | `UserPolicy` (otra empresa → 404, sin escalada), `EmpresaPolicy`. |
+| `app/Services/Usuarios/` | `AuthService` (credenciales, registro, recuperación), `UserService` (personal, revocación de sesiones, último Superadmin). |
+| `app/Services/Empresas/EmpresaService.php` | Alta con primer Administrador, configuración y horario (transacción), edición, suspensión. |
+| `app/Events/AccionAuditable.php`, `Listeners/RegistrarAuditoria.php` | Auditoría desacoplada de los servicios; también registra `Auth\Events\Failed`. |
+| `app/Exceptions/` | `DominioException` (base), `OperacionNoPermitidaException` (409), `AccesoDenegadoException` (403 con código), `ApiExceptionRenderer` (contrato de error). |
+| `app/Notifications/RestablecerContrasena.php` | Correo en cola con enlace a la SPA. |
+| `app/Providers/AppServiceProvider.php` | `EmpresaActual` scoped, `preventLazyLoading`, `Password::defaults`, Gates por permiso + `Gate::before`, limitadores `auth` y `api`. |
+| `config/plataforma.php` | URL del frontend, Superadmin inicial, contraseña de demostración, horario y zona horaria por defecto. |
+| `lang/es/` | `validation`, `auth`, `passwords` en español formal. |
 | `config/cors.php` | Orígenes desde `FRONTEND_URL`; `supports_credentials = true`. |
 | `config/*.php` | Configuración estándar de Laravel (sesión, cola y caché en base de datos). |
 | `database/migrations/0001_01_01_000000…000002` | `users`, `password_reset_tokens`, `sessions`, `cache`, `jobs`, `failed_jobs`. |
 | `database/migrations/0001_01_01_000003_enable_postgres_extensions.php` | Extensión `btree_gist` (para `EXCLUDE` de reservas). |
 | `database/migrations/2026_12_04_…_personal_access_tokens` | Tokens de Sanctum. |
-| `database/factories/UserFactory.php`, `seeders/DatabaseSeeder.php` | Por defecto de Laravel (se reemplazan en la Fase 2). |
-| `tests/Feature/HealthTest.php` | `/api/health` y `/up`. |
-| `phpunit.xml` | Pruebas contra PostgreSQL real, base `cafeterias_test`. |
+| `database/migrations/2026_12_05_*` | `empresas`; `roles`/`permissions`/`permission_role`; ajuste de `users` + *trigger* `users_empresa_segun_rol`; `audit_logs`; `configuraciones`, `horarios_atencion`, `cierres_especiales`. |
+| `database/seeders/` | `RolesYPermisosSeeder`, `SuperadminSeeder`, `EmpresasDemoSeeder` (idempotentes), `DatabaseSeeder` (demo solo fuera de producción). |
+| `database/factories/` | `EmpresaFactory` (`suspendida()`), `UserFactory` (Cliente por defecto; `personal()`, `superadmin()`, `inactivo()`). |
+| `tests/TestCase.php` | Siembra roles y permisos; helpers `spa()` y `personal()`. |
+| `tests/Feature/` | `HealthTest`, `Auth/AutenticacionTest`, `Plataforma/EmpresaTest`, `App/UsuarioTest`, `Multiempresa/AislamientoTest`, `RolesYPermisosTest`. |
+| `phpunit.xml` | Pruebas contra PostgreSQL real, base `cafeterias_test` (forzada también en `$_SERVER`). |
 | `pint.json`, `phpstan.neon` | Estilo (preset laravel) y análisis estático (nivel 6). |
 | `Dockerfile` | Multi-etapa: `base` (PHP-FPM 8.4 + `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `opcache`), `dev` (`artisan serve --no-reload`, 4 workers, usuario `app`), `prod` (Composer sin dev, OPcache, PHP-FPM, `www-data`). |
 | `docker/entrypoint.sh` | Solo el contenedor `backend` (`BOOTSTRAP=true`) crea `.env`, ejecuta `composer install` y genera `APP_KEY`; `queue` y `scheduler` esperan a `vendor/`. **Nunca migra.** |
@@ -127,15 +148,19 @@ Estructura destino de `src/`: `reglas/06-frontend-react.md`.
 | `GET /api/health` | Público | `200 {status: "ok", database: "ok", time}` · `503 {status: "degraded", database: "unavailable"}` |
 | `GET /up` | Público | Salud del framework (healthcheck de Docker). |
 | `GET /` | Público | `{name, api}` |
+| `GET /sanctum/csrf-cookie` | Público | Cookie `XSRF-TOKEN` para la SPA |
+| `POST /api/auth/login` · `register` · `forgot-password` · `reset-password` | Público, `throttle:auth` | Perfil con permisos / mensaje |
+| `GET /api/auth/me` · `POST /api/auth/logout` | Sesión | Perfil con permisos / `204` |
+| `GET·POST /api/app/usuarios`, `GET·PATCH /api/app/usuarios/{uuid}`, `POST …/{uuid}/desactivar·activar` | Personal con `usuarios.gestionar`, `empresa` | Personal de su empresa |
+| `GET·POST /api/plataforma/empresas`, `GET·PATCH …/{uuid}`, `POST …/{uuid}/suspender·reactivar` | Superadmin (`can:plataforma`) | Empresas |
 
-Grupos de rutas previstos (`/api/auth`, `/api/public`, `/api/app`, `/api/cliente`,
-`/api/plataforma`): `reglas/04-api-rest.md`.
+Grupos pendientes (`/api/public`, `/api/cliente`): `reglas/04-api-rest.md`.
 
 ## Datos y contratos clave
 
-- Base: solo tablas del framework + `btree_gist`. Modelo de negocio: especificación §1.7–1.8 (Fases 2–5).
-- Contrato de error definido en `reglas/04-api-rest.md` (`{message, code, errors?}`); aún no implementado.
-- Sin usuarios ni datos de demostración todavía (Fase 2).
+- Base: tablas de Fase 2 + framework + `btree_gist`. Catálogo, pedidos y reservas: Fases 3–5.
+- Contrato de error `{message, code, errors?}` implementado (`ApiExceptionRenderer`, códigos en `CodigoError`).
+- Usuarios de prueba por rol y empresa: `README.md`.
 
 ## Notas operativas
 
@@ -143,4 +168,5 @@ Grupos de rutas previstos (`/api/auth`, `/api/public`, `/api/app`, `/api/cliente
 - Windows: Vite usa *polling* en Docker; los scripts `.sh` deben tener finales de línea LF (`.gitattributes` lo fuerza).
 - `backend/.env` se genera solo en el primer arranque; el `.env` raíz tiene la clave de la base (no versionado).
 - `queue` reinicia en bucle si faltan las tablas `jobs`: ejecutar `php artisan migrate` tras la primera instalación.
-- La carpeta todavía **no es un repositorio git**.
+- Repositorio git (rama `main`); el trabajo de cada fase va en ramas `feature/`, `fix/` o `chore/`.
+- `.codegraph/` (índice local de CodeGraph) no se versiona.
