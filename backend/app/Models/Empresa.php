@@ -70,6 +70,12 @@ class Empresa extends Model
         return $this->hasMany(Mesa::class);
     }
 
+    /** @return HasMany<Pedido, $this> */
+    public function pedidos(): HasMany
+    {
+        return $this->hasMany(Pedido::class);
+    }
+
     /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {

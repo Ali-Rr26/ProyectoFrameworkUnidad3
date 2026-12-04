@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers\Cliente;
+
+use App\Enums\MetodoPago;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Pedidos\StorePedidoRequest;
+use App\Http\Resources\PedidoResource;
+use App\Models\Empresa;
+use App\Models\Pedido;
+use App\Models\User;
+use App\Services\Pedidos\PedidoService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+/** Pedidos del cliente: los suyos en todas las cafeterías (spec §4.9.5). */
+class PedidoController extends Controller
+{
+    private const RELACIONES = ['empresa', 'items.producto', 'ultimoPago'];
+
+    public function __construct(private readonly PedidoService $pedidos) {}
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return PedidoResource::collection(
+            $user->pedidos()->with(self::RELACIONES)->latest()->latest('id')->paginate($this->porPagina($request)),
+        );
+    }
+
+    public function store(StorePedidoRequest $request, Empresa $empresa): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $pedido = $this->pedidos->crear(
+            $empresa, $user, $request->items(), $request->enum('metodo_pago', MetodoPago::class),
+            $request->validated('notas'), $request->idempotencyKey(),
+        );
+
+        // Repetición con la misma clave: 200 con el pedido ya creado.
+        return (new PedidoResource($pedido->load(self::RELACIONES)))
+            ->response()->setStatusCode($pedido->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function show(Pedido $pedido): PedidoResource
+    {
+        $this->authorize('verPropio', $pedido);
+
+        return new PedidoResource($pedido->load([...self::RELACIONES, 'historial']));
+    }
+
+    public function cancelar(Request $request, Pedido $pedido): PedidoResource
+    {
+        $this->authorize('cancelarPropio', $pedido);
+        /** @var User $user */
+        $user = $request->user();
+
+        return new PedidoResource($this->pedidos->cancelarPorCliente($pedido, $user)->load(self::RELACIONES));
+    }
+}

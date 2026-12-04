@@ -1,4 +1,4 @@
-# ANÁLISIS FUNCIONAL — Plataforma Cafeterías al cierre de la Fase 3
+# ANÁLISIS FUNCIONAL — Plataforma Cafeterías al cierre de la Fase 4
 
 > Informe de brecha: qué le falta al sistema para operar **varias cafeterías reales**
 > (pedidos, pagos y reservas aislados por empresa), según la especificación.
@@ -30,7 +30,7 @@ empresa pertenece y quién lo usa.
 | Iniciar sesión con un rol | 🟡 API lista (Sanctum SPA, 5 roles, matriz §4.9.4) | Pantallas de login y registro (Fase 7) |
 | Ver el catálogo de una cafetería | 🟡 API pública lista | Pantallas (Fases 6–7) |
 | Saber si la cafetería está abierta | 🟡 API lista (`estado` con próxima apertura) | Indicador en la interfaz (Fase 6) |
-| Hacer y pagar un pedido | ❌ | Pedidos, stock, pagos, pasarela simulada (Fase 4) |
+| Hacer y pagar un pedido | 🟡 API lista (tarjeta simulada, transferencia, efectivo) | Carrito, checkout y tablero (Fase 7) |
 | Reservar una mesa | ❌ | Mesas, reservas, restricción de solapamiento (Fases 3 y 5) |
 | Recibir correos | 🟡 Infraestructura lista (cola + Mailpit) | Notificaciones de cada evento (Fases 2, 4, 5) |
 | Ver reportes | ❌ | Agregaciones por empresa y globales (Fase 8) |
@@ -89,7 +89,7 @@ rehacerla.
 | Frontend | Catálogo público responsivo; administración de productos y mesas. |
 | Datos | `categorias`, `productos` (`precio numeric(10,2)`, `stock` nullable, `disponible`), `mesas` (`capacidad`, `zona`). Únicos compuestos por empresa. |
 
-### 3.4 Horario de atención — ✅ Backend completo (Fase 3); falta usarlo en pedidos y reservas
+### 3.4 Horario de atención — ✅ Backend completo (Fase 3); usado en pedidos (Fase 4), falta en reservas
 
 | Capa | Falta implementar |
 |---|---|
@@ -100,22 +100,22 @@ rehacerla.
 > **Regla de negocio:** pedidos hasta 18:30 (corte de 30 min antes de las 19:00);
 > reservas deben terminar a las 19:00; el personal no está restringido (§1.4).
 
-### 3.5 Pedidos — 🔴 CRÍTICO
+### 3.5 Pedidos — ✅ Backend completo (Fase 4)
 
 | Capa | Falta implementar |
 |---|---|
-| Backend | `PedidoService` con las transiciones §1.3, stock con bloqueo, total en servidor, historial de estados, cancelación con devolución de stock, tareas programadas de cancelación. |
+| Backend | ✅ `PedidoService` (transiciones §1.3, stock con bloqueo, total en servidor, historial, devolución de stock) y `pedidos:cancelar-vencidos`. |
 | Frontend | Carrito y checkout (Cliente); tablero por estados (Operador); excepciones (Supervisor); línea de tiempo. |
 | Datos | `pedidos`, `pedido_items` (`precio_unitario` histórico; FK compuestas), `historial_estados`. |
 
 > **Regla de negocio:** cancelar devuelve el stock y, si estaba pagado, genera
 > reembolso; es el espejo transaccional de crear el pedido.
 
-### 3.6 Pagos — 🔴 CRÍTICO
+### 3.6 Pagos — ✅ Backend completo (Fase 4)
 
 | Capa | Falta implementar |
 |---|---|
-| Backend | Interfaz `PasarelaPago` + `PasarelaSimulada`; transferencia con comprobante privado; efectivo al entregar; reembolsos (Supervisor); `Idempotency-Key`. |
+| Backend | ✅ `PasarelaPago` + `PasarelaSimulada`; transferencia con comprobante privado; efectivo al entregar; reembolso al cancelar/anular; `Idempotency-Key`. Pendiente: reembolso manual independiente de la cancelación (`pagos.reembolsar`) si la spec lo requiere. |
 | Frontend | Selección de método, formulario de tarjeta de prueba, subida de comprobante, verificación de pagos (Operador). |
 | Datos | `pagos` (`metodo`, `estado`, `monto`, `referencia`, `ultimos4`, `idempotency_key` único). Nunca datos completos de tarjeta. |
 
@@ -161,7 +161,7 @@ rehacerla.
 | Infraestructura Docker y calidad | Fase 1 ✅ | Fase 1 ✅ | ✅ |
 | Multiempresa + roles + autenticación | Fase 2 ✅ | Fase 7 | 🔴 |
 | Catálogo, mesas, horario | Fase 3 ✅ | Fases 6–7 | 🔴 |
-| Pedidos y pagos | Fase 4 | Fase 7 | 🔴 |
+| Pedidos y pagos | Fase 4 ✅ | Fase 7 | 🔴 |
 | Reservas | Fase 5 | Fase 7 | 🟠 |
 | Correos | Fases 2, 4, 5 | — | 🟠 |
 | Tema, modo oscuro, componentes responsivos | — | Fase 6 | 🟠 |

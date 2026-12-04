@@ -8,11 +8,16 @@ use App\Http\Controllers\App\DisponibilidadProductoController;
 use App\Http\Controllers\App\HorarioController;
 use App\Http\Controllers\App\ImagenProductoController;
 use App\Http\Controllers\App\MesaController;
+use App\Http\Controllers\App\PagoController;
+use App\Http\Controllers\App\PedidoController;
 use App\Http\Controllers\App\ProductoController;
+use App\Http\Controllers\App\TransicionPedidoController;
 use App\Http\Controllers\App\UsuarioController;
 use App\Http\Controllers\Auth\ContrasenaController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\Auth\SesionController;
+use App\Http\Controllers\Cliente\PagoController as PagoClienteController;
+use App\Http\Controllers\Cliente\PedidoController as PedidoClienteController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Plataforma\EmpresaController;
 use App\Http\Controllers\Public\CatalogoController;
@@ -51,6 +56,17 @@ Route::prefix('public')->name('public.')->group(function (): void {
     });
 });
 
+// Cliente: sus pedidos en cualquier cafetería; crear pedido fija la empresa del slug.
+Route::prefix('cliente')->name('cliente.')->middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+    Route::post('/empresas/{empresa:slug}/pedidos', [PedidoClienteController::class, 'store'])->middleware('empresa')->name('pedidos.store');
+    Route::get('/pedidos', [PedidoClienteController::class, 'index'])->name('pedidos.index');
+    Route::get('/pedidos/{pedido}', [PedidoClienteController::class, 'show'])->name('pedidos.show');
+    Route::post('/pedidos/{pedido}/cancelar', [PedidoClienteController::class, 'cancelar'])->name('pedidos.cancelar');
+    Route::post('/pedidos/{pedido}/pago/tarjeta', [PagoClienteController::class, 'tarjeta'])->name('pedidos.pago.tarjeta');
+    Route::post('/pedidos/{pedido}/pago/comprobante', [PagoClienteController::class, 'comprobante'])->name('pedidos.pago.comprobante');
+    Route::get('/pagos/{pago}/comprobante', [PagoClienteController::class, 'descargarComprobante'])->name('pagos.comprobante');
+});
+
 Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'throttle:api'])->group(function (): void {
     Route::apiResource('usuarios', UsuarioController::class)->except('destroy');
     Route::post('/usuarios/{usuario}/desactivar', [UsuarioController::class, 'desactivar'])->name('usuarios.desactivar');
@@ -70,8 +86,20 @@ Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'thro
     Route::put('/horario', [HorarioController::class, 'update'])->name('horario.update');
     Route::apiResource('cierres-especiales', CierreEspecialController::class)->only(['index', 'store', 'destroy'])
         ->parameters(['cierres-especiales' => 'cierre']);
+
     Route::get('/configuracion', [ConfiguracionController::class, 'show'])->name('configuracion.show');
     Route::patch('/configuracion', [ConfiguracionController::class, 'update'])->name('configuracion.update');
+
+    // Pedidos: Operador procesa; Supervisor cancela confirmados y anula (spec §1.3).
+    Route::get('/pedidos', [PedidoController::class, 'index'])->name('pedidos.index');
+    Route::get('/pedidos/{pedido}', [PedidoController::class, 'show'])->name('pedidos.show');
+    foreach (['confirmar', 'preparar', 'listo', 'entregar', 'cancelar', 'anular'] as $accion) {
+        Route::post("/pedidos/{pedido}/{$accion}", [TransicionPedidoController::class, $accion])->name("pedidos.{$accion}");
+    }
+    Route::get('/pagos', [PagoController::class, 'index'])->name('pagos.index');
+    Route::post('/pagos/{pago}/aprobar', [PagoController::class, 'aprobar'])->name('pagos.aprobar');
+    Route::post('/pagos/{pago}/rechazar', [PagoController::class, 'rechazar'])->name('pagos.rechazar');
+    Route::get('/pagos/{pago}/comprobante', [PagoController::class, 'comprobante'])->name('pagos.comprobante');
 });
 
 Route::prefix('plataforma')->name('plataforma.')->middleware(['auth:sanctum', 'can:plataforma', 'throttle:api'])->group(function (): void {

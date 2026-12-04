@@ -89,7 +89,7 @@ actualizado.
 5. Subida de imágenes de productos (`empresas/{id}/productos/`, disco privado servido por la API).
 6. Pruebas de CRUD, permisos, horario (incluido 18:30 y 19:00 exactos) y aislamiento.
 
-### Fase 4 — Pedidos y pagos
+### Fase 4 — Pedidos y pagos ✅ (completada 2026-12-04)
 
 1. Migraciones: `pedidos`, `pedido_items` (FK compuestas), `pagos`, `historial_estados`.
 2. `PedidoService`: crear (horario, stock con `lockForUpdate`, total calculado en backend), transiciones de 1.3, devolución de stock.

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['categoria_id', 'nombre', 'slug', 'descripcion', 'precio', 'imagen_path', 'stock', 'disponible'])]
 class Producto extends Model
@@ -32,6 +33,12 @@ class Producto extends Model
     }
 
     /** Se puede pedir: marcado disponible y, si controla stock, con existencias. */
+    /** @return HasMany<PedidoItem, $this> */
+    public function pedidoItems(): HasMany
+    {
+        return $this->hasMany(PedidoItem::class);
+    }
+
     public function estaDisponible(): bool
     {
         return $this->disponible && ($this->stock === null || $this->stock > 0);

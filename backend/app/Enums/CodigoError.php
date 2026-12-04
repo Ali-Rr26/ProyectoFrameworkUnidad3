@@ -22,4 +22,7 @@ enum CodigoError: string
     case SinEmpresa = 'SIN_EMPRESA';
     case OperacionNoPermitida = 'OPERACION_NO_PERMITIDA';
     case FueraDeHorario = 'FUERA_DE_HORARIO';
+    case TransicionNoPermitida = 'TRANSICION_NO_PERMITIDA';
+    case StockInsuficiente = 'STOCK_INSUFICIENTE';
+    case ProductoNoDisponible = 'PRODUCTO_NO_DISPONIBLE';
 }

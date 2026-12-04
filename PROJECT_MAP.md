@@ -12,7 +12,7 @@
 > Convención: dominio en español (`Pedido`, `empresa_id`), términos del framework en
 > inglés (`Controller`, `useQuery`); textos para personas en español formal (usted).
 >
-> Actualizado contra el código al cierre de la **Fase 3** — 2026-12-04.
+> Actualizado contra el código al cierre de la **Fase 4** — 2026-12-04.
 
 ## Visión general
 
@@ -55,34 +55,39 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 | Ruta | Responsabilidad |
 |---|---|
 | `bootstrap/app.php` | Rutas y `/up`; `statefulApi()`; alias `empresa` → `ResolveEmpresa`; errores de `api/*` con `ApiExceptionRenderer`. |
-| `routes/api.php` | Grupos `auth`, `app`, `plataforma` y `health` (ver «Endpoints»). |
+| `routes/api.php` | Grupos `auth`, `public`, `cliente`, `app`, `plataforma` y `health` (ver «Endpoints»). |
 | `routes/web.php` | `GET /` → JSON con nombre y URL de la API (el backend no sirve vistas). |
-| `routes/console.php` | Comandos y tareas programadas (vacío por ahora). |
+| `routes/console.php` | Tareas programadas: `pedidos:cancelar-vencidos` cada minuto (servicio `scheduler`). |
+| `app/Console/Commands/CancelarPedidosVencidos.php` | Cancela pendientes sin pago tras `minutos_sin_pago` y todos al cierre (respeta comprobantes en revisión). |
 | `app/Http/Controllers/HealthController.php` | `GET /api/health`: `select 1` a PostgreSQL → `200 ok` o `503 degraded`, sin exponer el error. |
-| `app/Enums/` | `Permiso` (catálogo §4.9.3), `Rol` (nivel, si requiere empresa y matriz §4.9.4; fuente de los seeders), `CodigoError` (códigos del contrato de error). |
+| `app/Enums/` | `Permiso` (catálogo §4.9.3), `Rol` (nivel, si requiere empresa y matriz §4.9.4; fuente de los seeders), `CodigoError` (códigos del contrato de error), `EstadoPedido` y `EstadoPago` (máquinas de estados §1.3), `MetodoPago`. |
 | `app/Support/EmpresaActual.php` | Empresa de la petición (`scoped`); la fija solo `ResolveEmpresa` y se limpia al terminar. |
 | `app/Models/Scopes/EmpresaScope.php`, `Models/Concerns/BelongsToEmpresa.php` | Filtro global por empresa y asignación automática de `empresa_id` al crear. |
-| `app/Models/` | `Empresa`, `Role`, `Permission`, `User` (rol siempre cargado, permisos cacheados por petición), `AuditLog`, `Configuracion`, `HorarioAtencion`, `CierreEspecial`, `Categoria`, `Producto`, `Mesa`, `BloqueoMesa`. Trait `Concerns/TieneUuid` (uuid como clave pública). |
+| `app/Models/` | `Empresa`, `Role`, `Permission`, `User` (rol siempre cargado, permisos cacheados por petición), `AuditLog`, `Configuracion`, `HorarioAtencion`, `CierreEspecial`, `Categoria`, `Producto`, `Mesa`, `BloqueoMesa`, `Pedido`, `PedidoItem` (subtotal calculado), `Pago`, `HistorialEstado`. Traits `Concerns/TieneUuid` (uuid como clave pública) y `Concerns/TieneHistorial` (historial polimórfico de estados). |
 | `app/Support/Franja.php`, `app/Casts/FranjaCast.php` | Intervalo `[inicio, fin)` y su conversión a `tstzrange` (bloqueos; reservas en Fase 5). |
 | `app/Http/Middleware/ResolveEmpresa.php` | Único middleware propio (`reglas/05`). |
 | `app/Http/Controllers/Auth/` | `SesionController` (login, me, logout), `RegistroController`, `ContrasenaController` (recuperación). |
 | `app/Http/Controllers/Plataforma/EmpresaController.php` | CRUD de empresas, suspender y reactivar (Superadmin). |
-| `app/Http/Controllers/App/` | `UsuarioController`, `CategoriaController`, `ProductoController`, `ImagenProductoController`, `DisponibilidadProductoController`, `MesaController`, `BloqueoMesaController`, `HorarioController`, `CierreEspecialController`, `ConfiguracionController`. |
+| `app/Http/Controllers/App/` | `UsuarioController`, `CategoriaController`, `ProductoController`, `ImagenProductoController`, `DisponibilidadProductoController`, `MesaController`, `BloqueoMesaController`, `HorarioController`, `CierreEspecialController`, `ConfiguracionController`, `PedidoController`, `TransicionPedidoController`, `PagoController` (verificación de transferencias). |
+| `app/Http/Controllers/Cliente/` | `PedidoController` (crear, listar en todas las cafeterías, ver, cancelar) y `PagoController` (tarjeta, comprobante, descarga). |
 | `app/Http/Controllers/Public/` | `EmpresaController` (activas, detalle con estado) y `CatalogoController` (categorías, productos, horario, imagen). |
 | `app/Http/Controllers/Controller.php` | `AuthorizesRequests` y `porPagina()` (1–100, por defecto 20). |
-| `app/Http/Requests/{Auth,Empresas,Usuarios,Catalogo,Mesas,Horario}/` | Validación; `ReglasUsuario` y `ReglasEmpresa` comparten reglas de formato. Los de personal autorizan antes de validar. |
-| `app/Http/Resources/` | `UserResource`, `PerfilResource` (+ permisos), `EmpresaResource`, `EmpresaPublicaResource`, `CategoriaResource`, `ProductoResource` (`imagen_url` relativa), `MesaResource`, `BloqueoMesaResource`, `HorarioAtencionResource`, `CierreEspecialResource`, `ConfiguracionResource`. |
-| `app/Policies/` | `Concerns/VerificaEmpresa` (otra empresa → 404), `UserPolicy`, `EmpresaPolicy`, `CatalogoPolicy` (categorías, productos, mesas y bloqueos; registrada en `AppServiceProvider`), `ConfiguracionPolicy`. |
+| `app/Http/Requests/{Auth,Empresas,Usuarios,Catalogo,Mesas,Horario,Pedidos}/` | Validación; `ReglasUsuario` y `ReglasEmpresa` comparten reglas de formato. Los de personal autorizan antes de validar. |
+| `app/Http/Resources/` | `UserResource`, `PerfilResource` (+ permisos), `EmpresaResource`, `EmpresaPublicaResource`, `CategoriaResource`, `ProductoResource` (`imagen_url` relativa), `MesaResource`, `BloqueoMesaResource`, `HorarioAtencionResource`, `CierreEspecialResource`, `ConfiguracionResource`, `PedidoResource` (contacto del cliente solo para el personal), `PagoResource` (solo últimos 4 dígitos). |
+| `app/Policies/` | `Concerns/VerificaEmpresa` (otra empresa → 404), `UserPolicy`, `EmpresaPolicy`, `CatalogoPolicy` (categorías, productos, mesas y bloqueos; registrada en `AppServiceProvider`), `ConfiguracionPolicy`, `PedidoPolicy` (cliente: lo propio, ajeno → 404; personal: procesar, cancelar, anular), `PagoPolicy`. |
 | `app/Services/Usuarios/` | `AuthService` (credenciales, registro, recuperación), `UserService` (personal, revocación de sesiones, último Superadmin). |
 | `app/Services/Catalogo/` | `CatalogoService` (CRUD, slug único, imágenes en disco privado), `InventarioService` (disponibilidad y stock), `ProductoQuery` (listado compartido). |
 | `app/Services/Mesas/MesaService.php` | Bloqueos de mesas por franja. |
+| `app/Services/Pedidos/PedidoService.php` | Crear pedido (horario, stock con `lockForUpdate`, total en servidor, idempotencia) y transiciones §1.3; cancelar/anular devuelve stock y libera el pago. |
+| `app/Services/Pagos/` | `PagoService` (estados del pago, reembolso), `CobroService` (tarjeta fuera de la transacción, comprobante, verificación), `Pasarela/` (`PasarelaPago`, `PasarelaSimulada`, `DatosTarjeta` sin persistir). |
 | `app/Services/Horario/HorarioService.php` | Reglas de §1.4: abierto, corte de pedidos, franja válida, próxima apertura; edición de horario y cierres. |
 | `app/Services/Empresas/ConfiguracionService.php` | Parámetros por empresa con auditoría. |
 | `app/Services/Empresas/EmpresaService.php` | Alta con primer Administrador, configuración y horario (transacción), edición, suspensión. |
 | `app/Events/AccionAuditable.php`, `Listeners/RegistrarAuditoria.php` | Auditoría desacoplada de los servicios; también registra `Auth\Events\Failed`. |
-| `app/Exceptions/` | `DominioException` (base), `OperacionNoPermitidaException` (409), `AccesoDenegadoException` (403 con código), `FueraDeHorarioException` (403), `ApiExceptionRenderer` (contrato de error). |
-| `app/Notifications/RestablecerContrasena.php` | Correo en cola con enlace a la SPA. |
-| `app/Providers/AppServiceProvider.php` | `EmpresaActual` scoped, `preventLazyLoading`, `Password::defaults`, Gates por permiso + `Gate::before`, limitadores `auth` y `api`. |
+| `app/Events/{PedidoCambioDeEstado,PagoRechazado}.php`, `Listeners/NotificarCliente.php` | Eventos tras el commit → correos al cliente. |
+| `app/Exceptions/` | `DominioException` (base), `OperacionNoPermitidaException` (409), `AccesoDenegadoException` (403 con código), `FueraDeHorarioException` (403), `TransicionNoPermitidaException` (409), `ProductoNoDisponibleException` (409, agotado o sin stock), `ApiExceptionRenderer` (contrato de error). |
+| `app/Notifications/` | `RestablecerContrasena`, `EstadoPedidoNotification` (confirmado con resumen, listo, cancelado/anulado), `PagoRechazadoNotification`; en cola tras el commit. |
+| `app/Providers/AppServiceProvider.php` | `EmpresaActual` scoped, `preventLazyLoading`, `Password::defaults`, Gates por permiso + `Gate::before`, limitadores `auth` y `api`, enlace `PasarelaPago` → `PasarelaSimulada`. |
 | `config/plataforma.php` | URL del frontend, Superadmin inicial, contraseña de demostración, horario y zona horaria por defecto. |
 | `lang/es/` | `validation`, `auth`, `passwords` en español formal. |
 | `config/cors.php` | Orígenes desde `FRONTEND_URL`; `supports_credentials = true`. |
@@ -92,10 +97,11 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 | `database/migrations/2026_12_04_…_personal_access_tokens` | Tokens de Sanctum. |
 | `database/migrations/2026_12_05_*` | `empresas`; `roles`/`permissions`/`permission_role`; ajuste de `users` + *trigger* `users_empresa_segun_rol`; `audit_logs`; `configuraciones`, `horarios_atencion`, `cierres_especiales`. |
 | `database/migrations/2026_12_06_*` | `categorias` + `productos` (FK compuesta); `mesas` + `bloqueos_mesa` (`tstzrange`, GiST). |
+| `database/migrations/2026_12_07_000001_…` | `pedidos`, `pedido_items`, `pagos` (un vigente por pedido, índice parcial), `historial_estados` (polimórfico). |
 | `database/seeders/` | `RolesYPermisosSeeder`, `SuperadminSeeder`, `EmpresasDemoSeeder`, `CatalogoDemoSeeder` (idempotentes), `DatabaseSeeder` (demo solo fuera de producción). |
-| `database/factories/` | `EmpresaFactory` (`conHorario()`, `suspendida()`), `UserFactory` (`personal()`, `superadmin()`, `inactivo()`), `CategoriaFactory`, `ProductoFactory` (`conStock()`, `agotado()`), `MesaFactory`. |
+| `database/factories/` | `EmpresaFactory` (`conHorario()`, `suspendida()`), `UserFactory` (`personal()`, `superadmin()`, `inactivo()`), `CategoriaFactory`, `ProductoFactory` (`conStock()`, `agotado()`), `MesaFactory`, `PedidoFactory` (sin líneas; los pedidos reales se crean por `PedidoService`). |
 | `tests/TestCase.php` | Siembra roles y permisos; helpers `spa()` y `personal()`. |
-| `tests/Feature/` | `HealthTest`, `Auth/`, `Plataforma/`, `App/UsuarioTest`, `Multiempresa/AislamientoTest`, `RolesYPermisosTest`, `Catalogo/` (admin, disponibilidad), `Horario/` (servicio y API), `Publico/CatalogoPublicoTest`. |
+| `tests/Feature/` | `HealthTest`, `Auth/`, `Plataforma/`, `App/UsuarioTest`, `Multiempresa/AislamientoTest`, `RolesYPermisosTest`, `Catalogo/` (admin, disponibilidad), `Horario/` (servicio y API), `Publico/CatalogoPublicoTest`, `Pedidos/` (cliente, transiciones, pagos, scheduler). |
 | `phpunit.xml` | Pruebas contra PostgreSQL real, base `cafeterias_test` (forzada también en `$_SERVER`). |
 | `pint.json`, `phpstan.neon` | Estilo (preset laravel) y análisis estático (nivel 6). |
 | `Dockerfile` | Multi-etapa: `base` (PHP-FPM 8.4 + `pdo_pgsql`, `intl`, `zip`, `bcmath`, `pcntl`, `opcache`), `dev` (`artisan serve --no-reload`, 4 workers, usuario `app`), `prod` (Composer sin dev, OPcache, PHP-FPM, `www-data`). |
@@ -168,11 +174,17 @@ Estructura destino de `src/`: `reglas/06-frontend-react.md`.
 | `GET·POST /api/app/mesas/{uuid}/bloqueos` · `DELETE /api/app/bloqueos/{uuid}` | `disponibilidad.gestionar` | Bloqueos por franja |
 | `GET·PUT /api/app/horario` · `GET·POST·DELETE /api/app/cierres-especiales` · `GET·PATCH /api/app/configuracion` | `configuracion.gestionar` (lectura de horario: `catalogo.ver`) | Horario, cierres y parámetros |
 
-Grupo pendiente (`/api/cliente`): `reglas/04-api-rest.md`.
+| `POST /api/cliente/empresas/{slug}/pedidos` (cabecera `Idempotency-Key`) | Cliente, `empresa` | `201` pedido · `200` si la clave se repite |
+| `GET /api/cliente/pedidos` · `GET …/{uuid}` · `POST …/{uuid}/cancelar` | Cliente (solo lo propio; ajeno → 404) | Pedidos en todas las cafeterías |
+| `POST /api/cliente/pedidos/{uuid}/pago/tarjeta` (`Idempotency-Key`) · `…/pago/comprobante` · `GET /api/cliente/pagos/{uuid}/comprobante` | Dueño del pedido | Pago (`rechazado` con motivo responde `200`) |
+| `GET /api/app/pedidos` (`estado`, `desde`, `hasta`, `codigo`) · `GET …/{uuid}` | `pedidos.ver_todos` | Pedidos de la empresa |
+| `POST /api/app/pedidos/{uuid}/confirmar·preparar·listo·entregar` | `pedidos.procesar` | Transición (409 si no aplica) |
+| `POST /api/app/pedidos/{uuid}/cancelar·anular` (`motivo`) | Pendiente: `pedidos.procesar`; confirmado: `pedidos.cancelar_confirmados`; anular: `pedidos.anular` | Cancela/anula, devuelve stock y reembolsa |
+| `GET /api/app/pagos` (`estado`, por defecto `en_revision`) · `POST …/{uuid}/aprobar·rechazar` · `GET …/{uuid}/comprobante` | `pagos.verificar` | Verificación de transferencias |
 
 ## Datos y contratos clave
 
-- Base: tablas de Fases 2–3 + framework + `btree_gist`. Pedidos y reservas: Fases 4–5.
+- Base: tablas de Fases 2–4 + framework + `btree_gist`. Reservas: Fase 5.
 - `ResolveEmpresa` resuelve el `slug` aunque la acción no tipe `Empresa`; el route model binding corre antes que el middleware, por eso cada Policy verifica la empresa (`VerificaEmpresa`).
 - Contrato de error `{message, code, errors?}` implementado (`ApiExceptionRenderer`, códigos en `CodigoError`).
 - Usuarios de prueba por rol y empresa: `README.md`.

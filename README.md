@@ -48,6 +48,21 @@ Datos ficticios creados por los seeders (solo fuera de producción). Contraseña
 
 Cada empresa de demostración trae 3 categorías con productos (algunos con stock) y 7 mesas.
 
+### Pagos de prueba (pasarela simulada)
+
+Ningún cobro es real y la tarjeta nunca se guarda (solo sus últimos 4 dígitos). Cualquier
+número de 13 a 19 dígitos, CVV de 3–4 dígitos y vencimiento futuro (`MM/AA`):
+
+| Tarjeta termina en | Resultado |
+|---|---|
+| `0000` | Rechazada: fondos insuficientes |
+| `0002` | Rechazada por el banco emisor |
+| Cualquier otro final (p. ej. `4111 1111 1111 1111`) | Aprobada |
+
+Crear pedidos y pagar con tarjeta exige la cabecera `Idempotency-Key` (UUID). Los pedidos
+pendientes sin pago se cancelan solos tras 30 minutos (`minutos_sin_pago`) y al cierre,
+mediante el servicio `scheduler`.
+
 ## Servicios
 
 | Servicio | Función |

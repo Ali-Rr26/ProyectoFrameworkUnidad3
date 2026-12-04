@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers\App;
+
+use App\Enums\EstadoPedido;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\PedidoResource;
+use App\Models\Pedido;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
+
+/** Pedidos de la empresa para el personal (spec §4.9.3). */
+class PedidoController extends Controller
+{
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $this->authorize('viewAny', Pedido::class);
+
+        $filtros = $request->validate([
+            'estado' => ['sometimes', Rule::enum(EstadoPedido::class)],
+            'desde' => ['sometimes', 'date'],
+            'hasta' => ['sometimes', 'date', 'after_or_equal:desde'],
+            'codigo' => ['sometimes', 'string', 'max:20'],
+        ]);
+
+        $pedidos = Pedido::query()
+            ->with(['cliente', 'items.producto', 'ultimoPago'])
+            ->when($filtros['estado'] ?? null, fn ($q, string $estado) => $q->where('estado', $estado))
+            ->when($filtros['desde'] ?? null, fn ($q, string $desde) => $q->whereDate('created_at', '>=', $desde))
+            ->when($filtros['hasta'] ?? null, fn ($q, string $hasta) => $q->whereDate('created_at', '<=', $hasta))
+            ->when($filtros['codigo'] ?? null, fn ($q, string $codigo) => $q->where('codigo', mb_strtoupper($codigo)))
+            ->latest()->latest('id')
+            ->paginate($this->porPagina($request));
+
+        return PedidoResource::collection($pedidos);
+    }
+
+    public function show(Pedido $pedido): PedidoResource
+    {
+        $this->authorize('view', $pedido);
+
+        return new PedidoResource($pedido->load(['cliente', 'items.producto', 'ultimoPago', 'historial']));
+    }
+}
