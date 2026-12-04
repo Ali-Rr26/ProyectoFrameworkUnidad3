@@ -1,0 +1,108 @@
+# Plataforma Cafeterías — entorno local
+#
+#   Todo:                       docker compose up -d
+#   Solo backend (+ db):        docker compose up -d backend
+#   Solo frontend:              docker compose up -d frontend
+#   Reconstruir uno:            docker compose up -d --build backend|frontend
+#
+# Ver README.md para la lista completa de comandos.
+
+name: cafeterias
+
+x-backend: &backend
+  build:
+    context: ./backend
+    target: dev
+  volumes:
+    - ./backend:/var/www/html
+    - backend_vendor:/var/www/html/vendor
+  environment: &backend-env
+    APP_URL: http://localhost:${BACKEND_PORT:-8000}
+    FRONTEND_URL: http://localhost:${FRONTEND_PORT:-5173}
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_PORT: 5432
+    DB_DATABASE: ${DB_DATABASE:-cafeterias}
+    DB_USERNAME: ${DB_USERNAME:-cafeterias}
+    DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+    MAIL_HOST: mailpit
+    MAIL_PORT: 1025
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-cafeterias}
+      POSTGRES_USER: ${DB_USERNAME:-cafeterias}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      TZ: UTC
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      BOOTSTRAP: "true"
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/up >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+
+  queue:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10", "--sleep=3"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    <<: *backend
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    image: cafeterias-frontend:dev
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+      VITE_USE_POLLING: "true"
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    # Sin depends_on: el frontend se levanta y reconstruye solo.
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  backend_vendor:
+  frontend_node_modules:

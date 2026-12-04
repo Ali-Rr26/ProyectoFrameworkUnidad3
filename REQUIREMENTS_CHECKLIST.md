@@ -1,0 +1,159 @@
+# REQUIREMENTS CHECKLIST — Plataforma Cafeterías
+
+> **Fuente de verdad del progreso.** Leer al inicio de cada sesión; marcar `- [x]`
+> solo lo **verificado** (prueba, comando o navegador) y actualizar «Estado general».
+> `[-]` = descartado, con el motivo.
+>
+> **Estructura:** fases de `PLAN_IMPLEMENTACION.md`. Cada fase trae un comentario con
+> su objetivo; el detalle de cada requisito está en la especificación (§ indicada) y
+> el cómo, en `reglas/`.
+>
+> **Principios rectores (toda fase):** ver `reglas/01` y `reglas/02`. En resumen:
+> - Ningún endpoint nace sin autenticación, autorización, validación y aislamiento por empresa.
+> - Validación en cuatro capas; el backend es la autoridad (`reglas/09`).
+> - Base en 3FN, creada solo con migraciones y seeders de Artisan (`reglas/08`).
+> - Responsivo (360/768/1280 px), tema claro y oscuro, contraste AA (`reglas/07`).
+> - Sin componentes ni servicios redundantes; solo middleware aprobados (`reglas/05`).
+
+## Estado general
+
+| Ítem | Valor |
+|---|---|
+| **Fase actual** | Fase 1 completada · Fase 2 por iniciar |
+| **Última tarea completada** | Reglas del proyecto (`reglas/`) y documentos de seguimiento adaptados (2026-12-04) |
+| **Siguiente tarea** | Fase 2: migraciones de `empresas`, roles y permisos |
+| **Bloqueadores** | Ninguno |
+| **Pendiente de confirmar** | Valores por defecto de `PLAN_IMPLEMENTACION.md` §0 (límite de grupo 6, reserva 90 min, cancelación 2 h, pedido sin pago 30 min) |
+
+## Arquitectura objetivo
+
+```
+React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──► PostgreSQL 17 (:5433)
+                                              ├─ queue ─► Mailpit (:8025)
+                                              └─ scheduler
+```
+
+---
+
+## Fase 0 · Especificación, plan y reglas
+
+> Definir qué se construye, en qué orden y con qué reglas.
+
+- [x] Especificación: dominio, estados y transiciones, roles y permisos, multiempresa, horario, pagos, correos, modelo de datos, paleta y modo oscuro, Docker (§1–§13)
+- [x] Plan de implementación con decisiones tomadas
+- [x] Reglas del proyecto (`reglas/01`–`11`) con trazabilidad requisito → regla
+- [x] Middleware definidos: un único propio (`ResolveEmpresa`) y descartes justificados (`reglas/05`)
+- [x] Contrastes de la paleta medidos (`reglas/07`)
+- [ ] Repositorio git inicializado y primer commit (pendiente de autorización)
+
+## Fase 1 · Infraestructura y Docker ✅
+
+> Proyectos base, contenedores y herramientas de calidad.
+
+- [x] Laravel 13 + Sanctum (`install:api`), solo API (sin vistas ni Vite en el backend)
+- [x] React + TypeScript + Vite + Tailwind + Router + TanStack Query + Axios + RHF + Zod
+- [x] Dockerfiles multi-etapa (`dev`/`prod`) para backend y frontend
+- [x] Compose: `db`, `backend`, `queue`, `scheduler`, `frontend`, `mailpit` con healthchecks
+- [x] `docker compose up -d` levanta los 6 servicios
+- [x] Reconstruir solo backend no reinicia frontend; reconstruir solo frontend no reinicia backend ni base
+- [x] Frontend funciona con el backend detenido (proxy `502` → estado de error)
+- [x] `GET /api/health` directo y por el proxy de Vite → `ok`
+- [x] `php artisan migrate` (incluye `btree_gist`)
+- [x] Backend: PHPUnit 2/2, Pint y Larastan nivel 6 sin errores
+- [x] Frontend: Vitest 2/2, ESLint, `tsc`, `vite build` sin errores
+- [x] Base de pruebas `cafeterias_test` creada automáticamente
+- [x] CORS restringido a `FRONTEND_URL` con credenciales
+
+## Fase 2 · Empresas, autenticación, roles y aislamiento
+
+> Base multiempresa y seguridad (§1.8, §4.8, §4.9; `reglas/05`, `reglas/08`).
+
+- [ ] Migraciones: `empresas`, `roles`, `permissions`, `permission_role`, ajuste de `users` (`uuid`, `role_id`, `empresa_id` con `CHECK`, `is_active`), `audit_logs`, `configuraciones`, `horarios_atencion`, `cierres_especiales`
+- [ ] Modelos con relaciones en ambos sentidos, `uuid` como clave de ruta
+- [ ] `EmpresaActual`, `EmpresaScope`, trait `BelongsToEmpresa`
+- [ ] Middleware `ResolveEmpresa` (alias `empresa`) con sus pruebas
+- [ ] Enum `Permiso`, Gates, `Gate::before` (Superadmin), Gate `plataforma`
+- [ ] Limitadores `auth` y `api`; `statefulApi()`
+- [ ] Seeders idempotentes: roles, permisos, matriz §4.9.4, Superadmin desde `.env`, 2 empresas con personal de cada rol, clientes
+- [ ] `php artisan migrate:fresh --seed` funciona desde cero
+- [ ] Auth: `csrf-cookie`, login (rechaza inactivos y empresa suspendida), logout, registro (siempre Cliente), `GET /api/auth/me`
+- [ ] Recuperación de contraseña (correo en Mailpit)
+- [ ] Plataforma: CRUD de empresas, alta con primer Administrador (transacción), suspender/reactivar
+- [ ] Gestión de personal con reglas §4.9.5 (sin escalada, último Superadmin, revocación de sesiones)
+- [ ] Formato de error único (`{message, code, errors?}`)
+- [ ] Pruebas: 401/403/404 por rol, escalada de privilegios, **aislamiento empresa A ↔ B**
+
+## Fase 3 · Catálogo, horario y mesas
+
+> Lo que cada empresa ofrece y cuándo atiende (§1.2, §1.4).
+
+- [ ] Migraciones `categorias`, `productos`, `mesas` (únicos compuestos, `CHECK`)
+- [ ] CRUD catálogo y mesas (Administrador); disponibilidad/agotado y bloqueos (Supervisor)
+- [ ] Horario y cierres por empresa; `HorarioService`
+- [ ] Endpoints públicos: empresas activas, catálogo y horario por `slug`
+- [ ] Imágenes de productos en disco privado/público según corresponda
+- [ ] Pruebas: CRUD, permisos, horario en 18:30 y 19:00 exactos, aislamiento
+
+## Fase 4 · Pedidos y pagos
+
+> Flujo de compra completo (§1.3 Pedido y Pago, §1.5, §1.6).
+
+- [ ] Migraciones `pedidos`, `pedido_items` (FK compuestas), `pagos`, `historial_estados`
+- [ ] `PedidoService`: crear (horario, stock con `lockForUpdate`, total en servidor), transiciones, devolución de stock
+- [ ] `PagoService` + `PasarelaSimulada` con `Idempotency-Key`; transferencia con comprobante privado; efectivo
+- [ ] Scheduler: cancelar pendientes sin pago (30 min) y al cierre
+- [ ] Correos por cola: confirmado, listo, cancelado/anulado, pago rechazado
+- [ ] Pruebas: cada transición con rol permitido/no permitido, rollback, stock concurrente, pago idempotente
+
+## Fase 5 · Reservas
+
+> Reservas de mesa con capacidad y sin solapamientos (§1.3 Reserva).
+
+- [ ] Migraciones `reservas`, `reserva_mesa` con `tstzrange` + `EXCLUDE USING gist`
+- [ ] `ReservaService`: disponibilidad, asignación de mesas, confirmación automática / grupo grande pendiente
+- [ ] Check-in, completar, inasistencia automática (15 min), cancelación del cliente (2 h antes)
+- [ ] Correos: confirmada, rechazada, cancelada; aviso a Supervisores
+- [ ] Pruebas: doble reserva simultánea → `409`, franjas fuera de horario, aislamiento
+
+## Fase 6 · Frontend base, tema y modo oscuro (paralela a 2–5)
+
+> Sistema visual común (§5.7, §5.8; `reglas/06`, `reglas/07`).
+
+- [ ] Tokens semánticos claro/oscuro (incluido `border-input`) en `index.css`
+- [ ] Script anti-parpadeo, `ThemeProvider`, `useTheme`, interruptor accesible
+- [ ] Axios: manejo de 401/419 y mensajes del contrato de error
+- [ ] Componentes `ui/`: `Button`, `Input`, `Select`, `Modal`, `Table` (tarjetas en móvil), `Badge`, `Timeline`, `EmptyState`, `ErrorState`, `Spinner`, `Toast`
+- [ ] Layouts público y autenticado; indicador Abierto/Cerrado
+- [ ] Verificado a 360/768/1280 px en ambos temas; contraste AA
+
+## Fase 7 · Frontend por rol
+
+> Pantallas de cada tipo de usuario (§4.9.6; `reglas/06`).
+
+- [ ] `AuthProvider`, `RequireAuth`, `RequirePermission`, `useCan`, inicio por rol
+- [ ] Visitante: empresas, catálogo, login, registro
+- [ ] Cliente: carrito, checkout y pago, mis pedidos y reservas, nueva reserva, línea de tiempo
+- [ ] Operador: tablero de pedidos, verificación de pagos, reservas del día
+- [ ] Supervisor: bandeja de excepciones, disponibilidad, reportes del turno
+- [ ] Administrador: catálogo, mesas, personal, horario, reportes, auditoría
+- [ ] Superadmin: empresas, métricas globales
+- [ ] Rutas con `React.lazy`; pruebas de rutas, formularios y estados
+
+## Fase 8 · Reportes, calidad y documentación
+
+> Cierre del sistema (§12 criterios de aceptación).
+
+- [ ] Reportes por empresa con CSV; globales para Superadmin
+- [ ] Sin N+1, índices revisados con `EXPLAIN ANALYZE`
+- [ ] `composer audit` y `npm audit` sin vulnerabilidades altas; Lighthouse ≥ 90 en accesibilidad
+- [ ] README con usuarios de prueba por rol y empresa y tarjetas de la pasarela simulada
+- [ ] Instalación limpia desde cero siguiendo solo el README
+
+## Opcionales
+
+- [ ] Pedido anticipado con reserva
+- [ ] Comprobante PDF del pedido
+- [ ] Notificaciones dentro de la app
+- [ ] Recordatorio de reserva por correo
+- [ ] Row-Level Security en PostgreSQL
+- [ ] CI con GitHub Actions
