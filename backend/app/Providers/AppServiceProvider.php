@@ -11,6 +11,8 @@ use App\Models\Producto;
 use App\Models\User;
 use App\Policies\CatalogoPolicy;
 use App\Policies\ConfiguracionPolicy;
+use App\Services\Pagos\Pasarela\PasarelaPago;
+use App\Services\Pagos\Pasarela\PasarelaSimulada;
 use App\Support\EmpresaActual;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Una instancia por petición o trabajo en cola (reglas/05, ResolveEmpresa).
         $this->app->scoped(EmpresaActual::class);
+
+        // Pasarela simulada (spec §1.5); una real solo cambia este enlace.
+        $this->app->bind(PasarelaPago::class, PasarelaSimulada::class);
     }
 
     public function boot(): void

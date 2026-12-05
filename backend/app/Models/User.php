@@ -62,6 +62,12 @@ class User extends Authenticatable
         return $this->belongsTo(Empresa::class);
     }
 
+    /** @return HasMany<Pedido, $this> */
+    public function pedidos(): HasMany
+    {
+        return $this->hasMany(Pedido::class);
+    }
+
     /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
