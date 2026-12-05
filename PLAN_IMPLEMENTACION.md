@@ -122,7 +122,7 @@ en este orden; ninguna agrega middleware (reglas/05).
    (migración que reemplaza el CHECK, sin `migrate:fresh`); rol Repartidor con asignación
    por el Operador (misma empresa); correo «va en camino». Cancelación del cliente: misma
    regla (hasta antes de preparar); `en_camino` solo el Supervisor con motivo y reembolso.
-3. **`feature/comprobante-pdf-pedido`**: al confirmarse el pedido, listener en cola →
+3. **`feature/comprobante-pdf-pedido`** ✅ (2026-12-05): al confirmarse el pedido, listener en cola →
    `GenerarComprobantePedido` (`ShouldBeUnique`, reintentos) → `ComprobantePedidoService`
    (dompdf + Blade) → disco privado `empresas/{uuid}/pedidos/{uuid}.pdf`; descarga para el
    cliente y el personal con `PedidoPolicy` (otra empresa: 404; aún no generado: 409

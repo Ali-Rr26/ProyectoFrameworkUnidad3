@@ -10,10 +10,12 @@ use App\Http\Resources\PedidoResource;
 use App\Models\Empresa;
 use App\Models\Pedido;
 use App\Models\User;
+use App\Services\Pedidos\ComprobantePedidoService;
 use App\Services\Pedidos\PedidoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** Pedidos del cliente: los suyos en todas las cafeterías (spec §4.9.5). */
 class PedidoController extends Controller
@@ -66,5 +68,13 @@ class PedidoController extends Controller
         $user = $request->user();
 
         return new PedidoResource($this->pedidos->cancelarPorCliente($pedido, $user)->load(self::RELACIONES));
+    }
+
+    /** PDF del pedido (generado en cola); 409 COMPROBANTE_EN_PROCESO si aún no existe. */
+    public function comprobante(Pedido $pedido, ComprobantePedidoService $comprobantes): BinaryFileResponse
+    {
+        $this->authorize('verPropio', $pedido);
+
+        return response()->download($comprobantes->archivo($pedido), $comprobantes->nombreDescarga($pedido), ['Content-Type' => 'application/pdf']);
     }
 }

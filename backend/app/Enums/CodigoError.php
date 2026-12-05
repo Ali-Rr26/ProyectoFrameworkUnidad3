@@ -25,4 +25,5 @@ enum CodigoError: string
     case TransicionNoPermitida = 'TRANSICION_NO_PERMITIDA';
     case StockInsuficiente = 'STOCK_INSUFICIENTE';
     case ProductoNoDisponible = 'PRODUCTO_NO_DISPONIBLE';
+    case ComprobanteEnProceso = 'COMPROBANTE_EN_PROCESO';
 }

@@ -71,6 +71,7 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth:sanctum', 'throttl
     Route::apiResource('direcciones', DireccionController::class)->except('show')->parameters(['direcciones' => 'direccion']);
     Route::get('/pedidos', [PedidoClienteController::class, 'index'])->name('pedidos.index');
     Route::get('/pedidos/{pedido}', [PedidoClienteController::class, 'show'])->name('pedidos.show');
+    Route::get('/pedidos/{pedido}/comprobante-pdf', [PedidoClienteController::class, 'comprobante'])->name('pedidos.comprobante');
     Route::post('/pedidos/{pedido}/cancelar', [PedidoClienteController::class, 'cancelar'])->name('pedidos.cancelar');
     Route::post('/pedidos/{pedido}/pago/tarjeta', [PagoClienteController::class, 'tarjeta'])->name('pedidos.pago.tarjeta');
     Route::post('/pedidos/{pedido}/pago/comprobante', [PagoClienteController::class, 'comprobante'])->name('pedidos.pago.comprobante');
@@ -104,6 +105,7 @@ Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'thro
     // Pedidos: Operador procesa; Supervisor cancela confirmados y anula (spec §1.3).
     Route::get('/pedidos', [PedidoController::class, 'index'])->name('pedidos.index');
     Route::get('/pedidos/{pedido}', [PedidoController::class, 'show'])->name('pedidos.show');
+    Route::get('/pedidos/{pedido}/comprobante-pdf', [PedidoController::class, 'comprobante'])->name('pedidos.comprobante');
     foreach (['confirmar', 'preparar', 'listo', 'entregar', 'cancelar', 'anular'] as $accion) {
         Route::post("/pedidos/{pedido}/{$accion}", [TransicionPedidoController::class, $accion])->name("pedidos.{$accion}");
     }
