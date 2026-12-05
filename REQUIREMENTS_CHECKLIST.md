@@ -125,7 +125,7 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] Pruebas escritas: `TokenTest` (5) y `TransicionPedidoTest::test_put_estado_*` — pendiente ejecutarlas el usuario
 - [x] Entrega a domicilio: `zonas_envio` (CRUD Administrador), `direcciones` del cliente, `tipo_entrega`/`subtotal`/`costo_envio`/copia de la dirección en el pedido (CHECK `total = subtotal + costo_envio`), `TarifaEnvio` → `TarifaPorZona`, pedido mínimo y envío gratis por empresa, cotización, opciones públicas, estado `en_camino`, rol Repartidor (solo ve lo asignado), correo «en camino»
 - [x] Pruebas escritas: `EntregaDomicilioTest` (8) — pendiente ejecutarlas el usuario
-- [ ] PDF del pedido generado en cola
+- [x] PDF del pedido en cola: `GenerarComprobante` (al confirmar y al entregar) → `GenerarComprobantePedido` (`ShouldBeUnique`, 3 intentos) → `ComprobantePedidoService` (dompdf, disco privado por empresa); descarga `GET /api/cliente|app/pedidos/{uuid}/comprobante-pdf` (409 `COMPROBANTE_EN_PROCESO`, otra empresa 404). Pruebas escritas: `ComprobantePedidoTest` (2)
 - [ ] Row-Level Security de PostgreSQL
 
 ## Fase 5 · Reservas

@@ -9,9 +9,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\PedidoResource;
 use App\Models\Pedido;
 use App\Models\User;
+use App\Services\Pedidos\ComprobantePedidoService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** Pedidos de la empresa para el personal (spec §4.9.3). */
 class PedidoController extends Controller
@@ -50,5 +52,13 @@ class PedidoController extends Controller
         $this->authorize('view', $pedido);
 
         return new PedidoResource($pedido->load(['cliente', 'items.producto', 'ultimoPago', 'historial', 'repartidor']));
+    }
+
+    /** PDF del pedido (generado en cola); 409 COMPROBANTE_EN_PROCESO si aún no existe. */
+    public function comprobante(Pedido $pedido, ComprobantePedidoService $comprobantes): BinaryFileResponse
+    {
+        $this->authorize('view', $pedido);
+
+        return response()->download($comprobantes->archivo($pedido), $comprobantes->nombreDescarga($pedido), ['Content-Type' => 'application/pdf']);
     }
 }
