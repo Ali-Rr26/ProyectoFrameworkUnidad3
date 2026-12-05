@@ -80,10 +80,16 @@ class CobroService
         }
     }
 
-    /** Operador: aprueba o rechaza una transferencia en revisión. */
+    /**
+     * Operador (`pagos.verificar`): aprueba o rechaza una transferencia en revisión. Si el
+     * pedido se canceló mientras tanto y el dinero sí llegó, el pago pasa directo a
+     * `por_reembolsar` para que un Supervisor confirme la devolución.
+     */
     public function verificarTransferencia(Pago $pago, bool $aprobar, User $actor, ?string $motivo): Pago
     {
         return DB::transaction(function () use ($pago, $aprobar, $actor, $motivo): Pago {
+            // Mismo orden de bloqueo que cancelar (pedido → pago): sin deadlocks.
+            $pedido = Pedido::query()->whereKey($pago->pedido_id)->lockForUpdate()->firstOrFail();
             $pago = Pago::query()->whereKey($pago->id)->lockForUpdate()->firstOrFail();
 
             if ($pago->estado !== EstadoPago::EnRevision) {
@@ -94,8 +100,13 @@ class CobroService
                 return $this->pagos->cambiarEstado($pago, EstadoPago::Rechazado, $actor, $motivo ?? 'Comprobante no válido.');
             }
 
+            if ($pedido->estado !== EstadoPedido::Pendiente) {
+                return $this->pagos->cambiarEstado($pago, EstadoPago::PorReembolsar, $actor,
+                    'Transferencia verificada de un pedido ya cancelado: corresponde reembolso.');
+            }
+
             $this->pagos->cambiarEstado($pago, EstadoPago::Aprobado, $actor);
-            $this->pedidos->confirmarPorPago($pago->pedido()->firstOrFail(), $actor);
+            $this->pedidos->confirmarPorPago($pedido, $actor);
 
             return $pago;
         });

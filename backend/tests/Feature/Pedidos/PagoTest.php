@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Pedidos;
 
+use App\Enums\EstadoPago;
 use App\Enums\Rol;
 use App\Models\Empresa;
 use App\Models\Pago;
 use App\Models\Pedido;
 use App\Notifications\EstadoPedidoNotification;
 use App\Notifications\PagoRechazadoNotification;
+use App\Notifications\PagoReembolsadoNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -131,6 +133,38 @@ class PagoTest extends TestCase
 
         $this->assertSame('pendiente', $pedido->fresh()?->estado->value);
         Notification::assertSentTo($this->cliente, PagoRechazadoNotification::class);
+    }
+
+    public function test_cancelar_con_transferencia_en_revision_verifica_antes_de_reembolsar(): void
+    {
+        $pedido = $this->pedidoCreado('transferencia');
+        $archivo = UploadedFile::fake()->createWithContent('comprobante.png', base64_decode(self::PNG));
+        $pago = $this->actingAs($this->cliente)
+            ->postJson("/api/cliente/pedidos/{$pedido->uuid}/pago/comprobante", ['comprobante' => $archivo])
+            ->json('data.uuid');
+
+        // El cliente cancela: el comprobante sigue en revisión (no se da por rechazado).
+        $this->actingAs($this->cliente)->postJson("/api/cliente/pedidos/{$pedido->uuid}/cancelar")
+            ->assertOk()->assertJsonPath('data.estado', 'cancelado')->assertJsonPath('data.pago.estado', 'en_revision');
+        Notification::assertSentTo($this->cliente, EstadoPedidoNotification::class,
+            fn (EstadoPedidoNotification $n): bool => $n->pago === EstadoPago::EnRevision);
+        Notification::assertNotSentTo($this->cliente, PagoRechazadoNotification::class);
+
+        // Operador verifica: el dinero llegó → por reembolsar; el pedido sigue cancelado.
+        $operador = $this->personal(Rol::Operador, $this->empresa);
+        $this->actingAs($operador)->postJson("/api/app/pagos/{$pago}/aprobar")
+            ->assertOk()->assertJsonPath('data.estado', 'por_reembolsar')->assertJsonPath('data.pedido.estado', 'cancelado');
+        $this->actingAs($operador)->postJson("/api/app/pagos/{$pago}/reembolsar")->assertForbidden();
+
+        // Supervisor (`pagos.reembolsar`) confirma la devolución.
+        $supervisor = $this->personal(Rol::Supervisor, $this->empresa);
+        $this->actingAs($supervisor)->getJson('/api/app/pagos?estado=por_reembolsar')->assertOk()->assertJsonCount(1, 'data');
+        $this->actingAs($supervisor)->postJson("/api/app/pagos/{$pago}/reembolsar", ['motivo' => 'Transferencia de vuelta N.º 123'])
+            ->assertOk()->assertJsonPath('data.estado', 'reembolsado');
+        Notification::assertSentTo($this->cliente, PagoReembolsadoNotification::class);
+
+        $otro = $this->personal(Rol::Supervisor, Empresa::factory()->create());
+        $this->actingAs($otro)->postJson("/api/app/pagos/{$pago}/reembolsar")->assertNotFound();
     }
 
     public function test_comprobante_con_formato_no_permitido_responde_422(): void

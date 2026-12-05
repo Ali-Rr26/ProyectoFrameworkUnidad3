@@ -115,7 +115,7 @@ rehacerla.
 
 | Capa | Falta implementar |
 |---|---|
-| Backend | ✅ `PasarelaPago` + `PasarelaSimulada`; transferencia con comprobante privado; efectivo al entregar; reembolso al cancelar/anular; `Idempotency-Key`. Pendiente: reembolso manual independiente de la cancelación (`pagos.reembolsar`) si la spec lo requiere. |
+| Backend | ✅ `PasarelaPago` + `PasarelaSimulada`; transferencia con comprobante privado; efectivo al entregar; reembolso al cancelar/anular (`por_reembolsar` → confirmado por pasarela o Supervisor con `pagos.reembolsar`); transferencia en revisión de un pedido cancelado se verifica antes de reembolsar; `Idempotency-Key`. |
 | Frontend | Selección de método, formulario de tarjeta de prueba, subida de comprobante, verificación de pagos (Operador). |
 | Datos | `pagos` (`metodo`, `estado`, `monto`, `referencia`, `ultimos4`, `idempotency_key` único). Nunca datos completos de tarjeta. |
 
@@ -203,5 +203,10 @@ empresa**: es una plataforma mínima funcional real.
 - **Imágenes y límite `api` (60/min por IP):** cada imagen del catálogo cuenta para el límite;
   con páginas de 20 productos y caché inmutable del navegador es suficiente, pero si el
   catálogo público crece conviene un limitador propio para imágenes.
+- **Cancelación del cliente ampliada:** la spec (§1.3) solo la permitía en `pendiente`; se
+  amplió a `confirmado` (antes de preparar), como las apps reales, porque con tarjeta el
+  pedido se confirma al instante y el cliente nunca habría podido cancelar.
+- **Entrega a domicilio y recargo por envío:** fuera de alcance; documentado como mejora
+  futura en `PLAN_IMPLEMENTACION.md` §3.
 - **Eliminar mesas con reservas:** se resolverá en la Fase 5 (FK `restrict` → desactivar).
 - ~~**Sin control de versiones**~~ resuelto: repositorio git inicializado (2026-12-04).

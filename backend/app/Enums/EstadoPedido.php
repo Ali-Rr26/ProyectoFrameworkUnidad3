@@ -41,16 +41,26 @@ enum EstadoPedido: string
             || ($destino === self::Cancelado && $this !== self::Pendiente);
     }
 
+    /**
+     * Como en las apps de retiro en local: el cliente cancela mientras la cafetería no
+     * empiece a prepararlo. Después, solo el Supervisor (con motivo).
+     */
+    public function cancelablePorCliente(): bool
+    {
+        return in_array($this, [self::Pendiente, self::Confirmado], true);
+    }
+
+    /** Texto para el cliente (línea de tiempo, correos). */
     public function etiqueta(): string
     {
         return match ($this) {
-            self::Pendiente => 'pendiente',
-            self::Confirmado => 'confirmado',
-            self::EnPreparacion => 'en preparación',
-            self::Listo => 'listo',
-            self::Entregado => 'entregado',
-            self::Cancelado => 'cancelado',
-            self::Anulado => 'anulado',
+            self::Pendiente => 'Pendiente',
+            self::Confirmado => 'Confirmado',
+            self::EnPreparacion => 'En preparación',
+            self::Listo => 'Listo para retirar',
+            self::Entregado => 'Entregado',
+            self::Cancelado => 'Cancelado',
+            self::Anulado => 'Anulado',
         };
     }
 

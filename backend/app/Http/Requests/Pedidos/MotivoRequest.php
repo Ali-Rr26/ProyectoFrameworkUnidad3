@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
- * Motivo de cancelar o anular un pedido (personal), o de rechazar un pago. Obligatorio
- * cuando la spec lo exige (§1.3). Autoriza antes de validar: 403/404 antes que 422.
+ * Motivo de cancelar o anular un pedido (personal), de rechazar un pago o detalle de un
+ * reembolso. Obligatorio cuando la spec lo exige (§1.3). Autoriza antes de validar:
+ * 403/404 antes que 422.
  */
 class MotivoRequest extends FormRequest
 {
@@ -21,7 +22,7 @@ class MotivoRequest extends FormRequest
         $pago = $this->route('pago');
 
         if ($pago instanceof Pago) {
-            return Gate::inspect('verificar', $pago);
+            return Gate::inspect($this->routeIs('*.reembolsar') ? 'reembolsar' : 'verificar', $pago);
         }
 
         return Gate::inspect($this->esAnulacion() ? 'anular' : 'cancelar', $this->route('pedido'));
@@ -48,7 +49,7 @@ class MotivoRequest extends FormRequest
     private function motivoObligatorio(): bool
     {
         if ($this->route('pago') instanceof Pago) {
-            return true; // rechazar un pago siempre lleva motivo
+            return ! $this->routeIs('*.reembolsar'); // rechazar lleva motivo; el reembolso, detalle opcional
         }
 
         $pedido = $this->route('pedido');

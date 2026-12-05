@@ -148,6 +148,35 @@ class PedidoClienteTest extends TestCase
         $this->actingAs($this->cliente)->postJson("/api/cliente/pedidos/{$ajeno->uuid}/cancelar")->assertNotFound();
     }
 
+    public function test_el_cliente_cancela_un_pedido_pagado_antes_de_la_preparacion_con_reembolso(): void
+    {
+        $pedido = $this->pedidoCreado('tarjeta');
+        $this->pagarConTarjeta($pedido)->assertOk();
+
+        $this->actingAs($this->cliente)->getJson("/api/cliente/pedidos/{$pedido->uuid}")
+            ->assertJsonPath('data.estado', 'confirmado')->assertJsonPath('data.puede_cancelar', true);
+
+        $this->actingAs($this->cliente)->postJson("/api/cliente/pedidos/{$pedido->uuid}/cancelar")
+            ->assertOk()
+            ->assertJsonPath('data.estado', 'cancelado')
+            ->assertJsonPath('data.pago.estado', 'reembolsado')
+            ->assertJsonPath('data.puede_cancelar', false);
+        $this->assertSame(10, $this->producto->fresh()?->stock);
+    }
+
+    public function test_el_cliente_no_cancela_cuando_empezo_la_preparacion(): void
+    {
+        $pedido = $this->pedidoCreado('efectivo');
+        $operador = $this->personal(Rol::Operador, $this->empresa);
+        $this->actingAs($operador)->postJson("/api/app/pedidos/{$pedido->uuid}/confirmar")->assertOk();
+        $this->actingAs($operador)->postJson("/api/app/pedidos/{$pedido->uuid}/preparar")->assertOk();
+
+        $this->actingAs($this->cliente)->getJson("/api/cliente/pedidos/{$pedido->uuid}")
+            ->assertJsonPath('data.puede_cancelar', false)->assertJsonPath('data.estado_etiqueta', 'En preparación');
+        $this->actingAs($this->cliente)->postJson("/api/cliente/pedidos/{$pedido->uuid}/cancelar")
+            ->assertStatus(409)->assertJsonPath('code', 'OPERACION_NO_PERMITIDA');
+    }
+
     public function test_sin_sesion_responde_401(): void
     {
         $this->getJson('/api/cliente/pedidos')->assertUnauthorized();

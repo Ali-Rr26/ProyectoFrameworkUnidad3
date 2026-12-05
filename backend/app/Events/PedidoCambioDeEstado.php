@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
 use App\Models\Pedido;
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
@@ -17,6 +18,7 @@ class PedidoCambioDeEstado implements ShouldDispatchAfterCommit
         public readonly ?EstadoPedido $de,
         public readonly EstadoPedido $a,
         public readonly ?string $motivo = null,
-        public readonly bool $reembolsado = false,
+        /** Situación del dinero al cancelar/anular: en revisión o por reembolsar. */
+        public readonly ?EstadoPago $pago = null,
     ) {}
 }

@@ -20,7 +20,7 @@
 | Ítem | Valor |
 |---|---|
 | **Fase actual** | Fase 4 completada (rama `feature/pedidos-y-pagos`) · Fase 5 por iniciar |
-| **Última tarea completada** | Fase 4 backend: pedidos, pagos (tarjeta simulada, transferencia, efectivo), cancelación automática y correos — 105 pruebas en verde (2026-12-04) |
+| **Última tarea completada** | Fase 4 backend: pedidos, pagos, cancelación del cliente hasta preparar, reembolsos con confirmación del Supervisor — 108 pruebas en verde (2026-12-04) |
 | **Siguiente tarea** | Fase 5: migraciones `reservas`, `reserva_mesa` (`EXCLUDE USING gist`) y `ReservaService` |
 | **Bloqueadores** | Ninguno |
 | **Pendiente de confirmar** | Valores por defecto de `PLAN_IMPLEMENTACION.md` §0 (límite de grupo 6, reserva 90 min, cancelación 2 h, pedido sin pago 30 min) |
@@ -109,7 +109,9 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] `PedidoService`: crear (horario, stock con `lockForUpdate` en orden fijo, total en servidor, `Idempotency-Key`), transiciones de §1.3 con motivo obligatorio donde corresponde, devolución de stock y auditoría de cancelaciones/anulaciones del personal
 - [x] `PagoService` + `CobroService` + `PasarelaSimulada` (pasarela fuera de la transacción, `Idempotency-Key`); solo últimos 4 dígitos; transferencia con comprobante privado y verificación del Operador; efectivo al entregar; reembolso al cancelar/anular un pedido pagado
 - [x] Scheduler `pedidos:cancelar-vencidos` (cada minuto): pendientes sin pago tras `minutos_sin_pago` y todos al cierre; respeta comprobantes en revisión
-- [x] Correos por cola (`afterCommit`): confirmado (con resumen), listo, cancelado/anulado (indica reembolso), pago rechazado
+- [x] Cancelación del cliente hasta que empieza la preparación (`pendiente`/`confirmado`), con stock devuelto y reembolso; `puede_cancelar` y `estado_etiqueta` («Listo para retirar») en la respuesta
+- [x] Reembolsos: pago `por_reembolsar` → `reembolsado` (pasarela tras el commit o Supervisor con `pagos.reembolsar`, auditado); transferencia en revisión de un pedido cancelado se verifica primero (Operador)
+- [x] Correos por cola (`afterCommit`): confirmado (con resumen), listo, cancelado/anulado (reembolso en proceso o comprobante por verificar), pago rechazado, reembolso realizado
 - [x] Endpoints: `/api/cliente/*` (crear, listar en todas las cafeterías, ver, cancelar, pagar, comprobante) y `/api/app/pedidos|pagos` (listado con filtros, transiciones, verificación)
 - [x] Pruebas: cada transición con rol permitido/no permitido, 409 de transición, rollback por stock, pago idempotente, tarjeta rechazada y reintento, comprobante, aislamiento A ↔ B, horario, scheduler (31 pruebas nuevas)
 - [ ] Prueba de stock con peticiones realmente concurrentes: cubierto por `lockForUpdate` en orden por `id`; PHPUnit no ejecuta peticiones en paralelo (pendiente para pruebas de carga)

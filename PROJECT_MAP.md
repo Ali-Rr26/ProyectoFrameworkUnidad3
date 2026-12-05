@@ -84,9 +84,9 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 | `app/Services/Empresas/ConfiguracionService.php` | Parámetros por empresa con auditoría. |
 | `app/Services/Empresas/EmpresaService.php` | Alta con primer Administrador, configuración y horario (transacción), edición, suspensión. |
 | `app/Events/AccionAuditable.php`, `Listeners/RegistrarAuditoria.php` | Auditoría desacoplada de los servicios; también registra `Auth\Events\Failed`. |
-| `app/Events/{PedidoCambioDeEstado,PagoRechazado}.php`, `Listeners/NotificarCliente.php` | Eventos tras el commit → correos al cliente. |
+| `app/Events/{PedidoCambioDeEstado,PagoRechazado,PagoReembolsado}.php`, `Listeners/NotificarCliente.php` | Eventos tras el commit → correos al cliente. |
 | `app/Exceptions/` | `DominioException` (base), `OperacionNoPermitidaException` (409), `AccesoDenegadoException` (403 con código), `FueraDeHorarioException` (403), `TransicionNoPermitidaException` (409), `ProductoNoDisponibleException` (409, agotado o sin stock), `ApiExceptionRenderer` (contrato de error). |
-| `app/Notifications/` | `RestablecerContrasena`, `EstadoPedidoNotification` (confirmado con resumen, listo, cancelado/anulado), `PagoRechazadoNotification`; en cola tras el commit. |
+| `app/Notifications/` | `RestablecerContrasena`, `EstadoPedidoNotification` (confirmado con resumen, listo, cancelado/anulado), `PagoRechazadoNotification`, `PagoReembolsadoNotification`; en cola tras el commit. |
 | `app/Providers/AppServiceProvider.php` | `EmpresaActual` scoped, `preventLazyLoading`, `Password::defaults`, Gates por permiso + `Gate::before`, limitadores `auth` y `api`, enlace `PasarelaPago` → `PasarelaSimulada`. |
 | `config/plataforma.php` | URL del frontend, Superadmin inicial, contraseña de demostración, horario y zona horaria por defecto. |
 | `lang/es/` | `validation`, `auth`, `passwords` en español formal. |
@@ -175,12 +175,13 @@ Estructura destino de `src/`: `reglas/06-frontend-react.md`.
 | `GET·PUT /api/app/horario` · `GET·POST·DELETE /api/app/cierres-especiales` · `GET·PATCH /api/app/configuracion` | `configuracion.gestionar` (lectura de horario: `catalogo.ver`) | Horario, cierres y parámetros |
 
 | `POST /api/cliente/empresas/{slug}/pedidos` (cabecera `Idempotency-Key`) | Cliente, `empresa` | `201` pedido · `200` si la clave se repite |
-| `GET /api/cliente/pedidos` · `GET …/{uuid}` · `POST …/{uuid}/cancelar` | Cliente (solo lo propio; ajeno → 404) | Pedidos en todas las cafeterías |
+| `GET /api/cliente/pedidos` · `GET …/{uuid}` · `POST …/{uuid}/cancelar` | Cliente (solo lo propio; ajeno → 404) | Pedidos en todas las cafeterías; cancela en `pendiente`/`confirmado` |
 | `POST /api/cliente/pedidos/{uuid}/pago/tarjeta` (`Idempotency-Key`) · `…/pago/comprobante` · `GET /api/cliente/pagos/{uuid}/comprobante` | Dueño del pedido | Pago (`rechazado` con motivo responde `200`) |
 | `GET /api/app/pedidos` (`estado`, `desde`, `hasta`, `codigo`) · `GET …/{uuid}` | `pedidos.ver_todos` | Pedidos de la empresa |
 | `POST /api/app/pedidos/{uuid}/confirmar·preparar·listo·entregar` | `pedidos.procesar` | Transición (409 si no aplica) |
 | `POST /api/app/pedidos/{uuid}/cancelar·anular` (`motivo`) | Pendiente: `pedidos.procesar`; confirmado: `pedidos.cancelar_confirmados`; anular: `pedidos.anular` | Cancela/anula, devuelve stock y reembolsa |
 | `GET /api/app/pagos` (`estado`, por defecto `en_revision`) · `POST …/{uuid}/aprobar·rechazar` · `GET …/{uuid}/comprobante` | `pagos.verificar` | Verificación de transferencias |
+| `POST /api/app/pagos/{uuid}/reembolsar` (`motivo` opcional) | `pagos.reembolsar` (Supervisor) | `por_reembolsar` → `reembolsado` |
 
 ## Datos y contratos clave
 

@@ -20,6 +20,9 @@ Tailwind, Docker Compose. **Entorno:** solo local.
 | Supervisor | Sí: excepciones, reembolsos, grupos grandes, disponibilidad, reportes del turno | 4.9.2 |
 | Horario | Por empresa, por defecto 08:00–19:00; pedidos hasta 18:30; reservas deben terminar ≤ 19:00 | 1.4 |
 | Pagos | Pasarela simulada detrás de una interfaz + transferencia con comprobante + efectivo | 1.5 |
+| Cancelación del cliente | Como las apps de retiro en local: hasta que empieza la preparación (`pendiente` o `confirmado`), con devolución de stock y reembolso. Después, solo el Supervisor con motivo (ajusta la tabla §1.3; decidido 2026-12-04) | 1.3 |
+| Reembolsos | Pedido cobrado y cancelado/anulado → pago `por_reembolsar`. Tarjeta: la pasarela devuelve tras el commit (si falla, queda para el Supervisor). Transferencia y efectivo: el Supervisor confirma la devolución (`pagos.reembolsar`). Transferencia en revisión de un pedido cancelado: primero la verifica el Operador (`pagos.verificar`); si el dinero llegó, pasa a `por_reembolsar` | 1.3, 4.9.2 |
+| Envío a domicilio | Fuera de alcance (§1.2): solo retiro en el local, sin estado «enviado» ni recargo. Queda como mejora futura (§3) | 1.2 |
 | Correos | Por cola (driver `database`), capturados con Mailpit en local | 1.6 |
 | Despliegue | Solo local con Docker Compose | 10 |
 
@@ -151,6 +154,12 @@ No aplican mientras el sistema sea local, pero el diseño ya las permite:
 - **Seguridad:** HSTS, CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`; rate limiting; secretos fuera de las imágenes.
 - **Multiempresa:** activar Row-Level Security; Redis si hay varias instancias.
 - **Pagos:** reemplazar `PasarelaSimulada` por una pasarela real con webhooks firmados.
+- **Mejora futura — entrega a domicilio** (hoy fuera de alcance, §1.2): direcciones del
+  cliente y zonas de cobertura por empresa; **recargo por envío** configurable por empresa
+  (fijo o por zona) guardado en el pedido como línea aparte del total; estados `en_camino`
+  (enviado) y `entregado` con hora; rol **Repartidor** con asignación de pedidos; regla de
+  cancelación del cliente «hasta antes del envío»; seguimiento del estado en la línea de
+  tiempo y correo «su pedido va en camino»; reportes de envíos y recargos.
 - **Correo:** proveedor SMTP real (SPF/DKIM) en lugar de Mailpit.
 - **BD:** respaldos diarios con `pg_dump` y prueba de restauración; `pg_stat_statements`.
 - **Frontend:** assets con hash y `Cache-Control: immutable`; `index.html` sin caché; Brotli.

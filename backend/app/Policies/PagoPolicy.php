@@ -23,6 +23,12 @@ class PagoPolicy
         return $this->deLaEmpresa($pago) ?? $this->permitirSi($actor->tienePermiso(Permiso::PagosVerificar));
     }
 
+    /** Confirmar la devolución de un pago por reembolsar: Supervisor (spec §4.9.3). */
+    public function reembolsar(User $actor, Pago $pago): Response
+    {
+        return $this->deLaEmpresa($pago) ?? $this->permitirSi($actor->tienePermiso(Permiso::PagosReembolsar));
+    }
+
     /** Personal de la empresa que ve pedidos o verifica pagos. */
     public function verComprobante(User $actor, Pago $pago): Response
     {

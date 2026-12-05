@@ -24,6 +24,8 @@ class PedidoResource extends JsonResource
             'codigo' => $this->codigo,
             'estado' => $this->estado->value,
             'estado_etiqueta' => $this->estado->etiqueta(),
+            // Para el botón «Cancelar» del cliente (antes de que empiece la preparación).
+            'puede_cancelar' => $request->user()?->id === $this->user_id && $this->estado->cancelablePorCliente(),
             'total' => $this->total,
             'notas' => $this->notas,
             'empresa' => $this->whenLoaded('empresa', fn (): array => [

@@ -9,13 +9,14 @@ use App\Http\Resources\PagoResource;
 use App\Models\Pago;
 use App\Models\User;
 use App\Services\Pagos\CobroService;
+use App\Services\Pagos\PagoService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-/** Verificación de transferencias por el Operador (spec §1.5). */
+/** Verificación de transferencias (Operador) y confirmación de reembolsos (Supervisor). */
 class PagoController extends Controller
 {
     public function __construct(private readonly CobroService $cobros) {}
@@ -47,6 +48,15 @@ class PagoController extends Controller
         $user = $request->user();
 
         return new PagoResource($this->cobros->verificarTransferencia($pago, false, $user, $request->motivo())->load(['pedido', 'historial']));
+    }
+
+    /** Supervisor: confirma que devolvió el dinero (transferencia, efectivo o tarjeta fallida). */
+    public function reembolsar(MotivoRequest $request, Pago $pago, PagoService $pagos): PagoResource
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return new PagoResource($pagos->completarReembolso($pago, $user, $request->motivo())->load(['pedido', 'historial']));
     }
 
     public function comprobante(Pago $pago): BinaryFileResponse

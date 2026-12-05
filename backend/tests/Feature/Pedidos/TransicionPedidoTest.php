@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Pedidos;
 
+use App\Enums\EstadoPago;
 use App\Enums\Rol;
 use App\Models\Empresa;
 use App\Models\Pedido;
 use App\Notifications\EstadoPedidoNotification;
 use App\Notifications\PagoRechazadoNotification;
+use App\Notifications\PagoReembolsadoNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -100,8 +102,10 @@ class TransicionPedidoTest extends TestCase
 
         $this->assertSame(10, $this->producto->fresh()?->stock);
         $this->assertDatabaseHas('audit_logs', ['accion' => 'pedido_cancelado', 'user_id' => $supervisor->id]);
+        // Correo de cancelación con «reembolso en proceso» y, tras la pasarela, el de reembolso.
         Notification::assertSentTo($this->cliente, EstadoPedidoNotification::class,
-            fn (EstadoPedidoNotification $n): bool => $n->reembolsado);
+            fn (EstadoPedidoNotification $n): bool => $n->pago === EstadoPago::PorReembolsar);
+        Notification::assertSentTo($this->cliente, PagoReembolsadoNotification::class);
     }
 
     public function test_solo_el_supervisor_anula_un_pedido_entregado_con_motivo(): void
@@ -117,7 +121,16 @@ class TransicionPedidoTest extends TestCase
         $supervisor = $this->personal(Rol::Supervisor, $this->empresa);
         $this->actingAs($supervisor)->postJson($this->url($pedido, 'anular'))->assertUnprocessable();
         $this->actingAs($supervisor)->postJson($this->url($pedido, 'anular'), ['motivo' => 'Producto en mal estado'])
-            ->assertOk()->assertJsonPath('data.estado', 'anulado')->assertJsonPath('data.pago.estado', 'reembolsado');
+            ->assertOk()->assertJsonPath('data.estado', 'anulado')->assertJsonPath('data.pago.estado', 'por_reembolsar');
+
+        // Efectivo: el Supervisor devuelve el dinero en caja y lo confirma.
+        $pago = $pedido->pagos()->firstOrFail();
+        $this->actingAs($operador)->postJson("/api/app/pagos/{$pago->uuid}/reembolsar")->assertForbidden();
+        $this->actingAs($supervisor)->postJson("/api/app/pagos/{$pago->uuid}/reembolsar", ['motivo' => 'Devuelto en caja'])
+            ->assertOk()->assertJsonPath('data.estado', 'reembolsado')->assertJsonPath('data.estado_etiqueta', 'Reembolsado');
+        $this->actingAs($supervisor)->postJson("/api/app/pagos/{$pago->uuid}/reembolsar")->assertStatus(409);
+        $this->assertDatabaseHas('audit_logs', ['accion' => 'pago_reembolsado', 'user_id' => $supervisor->id]);
+        Notification::assertSentTo($this->cliente, PagoReembolsadoNotification::class);
     }
 
     public function test_listado_filtra_por_estado_y_no_muestra_otras_empresas(): void

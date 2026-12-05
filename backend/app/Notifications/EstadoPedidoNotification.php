@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
 use App\Models\Pedido;
 use Illuminate\Bus\Queueable;
@@ -18,7 +19,7 @@ class EstadoPedidoNotification extends Notification implements ShouldQueue
         public readonly Pedido $pedido,
         public readonly EstadoPedido $estado,
         public readonly ?string $motivo = null,
-        public readonly bool $reembolsado = false,
+        public readonly ?EstadoPago $pago = null,
     ) {
         $this->afterCommit();
     }
@@ -42,10 +43,13 @@ class EstadoPedidoNotification extends Notification implements ShouldQueue
             )->line('Le avisaremos cuando esté listo para retirar.'),
             EstadoPedido::Listo => $mensaje->subject("Pedido {$codigo} listo para retirar")
                 ->line("Su pedido {$codigo} está listo. Puede retirarlo en {$pedido->empresa->nombre}."),
-            default => $mensaje->subject("Pedido {$codigo} {$this->estado->etiqueta()}")
-                ->line("Su pedido {$codigo} fue {$this->estado->etiqueta()}.")
+            default => $mensaje->subject("Pedido {$codigo} ".mb_strtolower($this->estado->etiqueta()))
+                ->line("Su pedido {$codigo} fue ".mb_strtolower($this->estado->etiqueta()).'.')
                 ->lineIf($this->motivo !== null, "Motivo: {$this->motivo}")
-                ->lineIf($this->reembolsado, "Se registró el reembolso de \${$pedido->total}."),
+                ->lineIf($this->pago === EstadoPago::PorReembolsar,
+                    "El reembolso de \${$pedido->total} está en proceso; le avisaremos cuando se complete.")
+                ->lineIf($this->pago === EstadoPago::EnRevision,
+                    'Verificaremos su comprobante de transferencia; si el pago se confirma, le reembolsaremos el importe.'),
         };
     }
 

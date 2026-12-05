@@ -21,6 +21,7 @@ class PagoResource extends JsonResource
             'uuid' => $this->uuid,
             'metodo' => $this->metodo->value,
             'estado' => $this->estado->value,
+            'estado_etiqueta' => $this->estado->etiqueta(),
             'monto' => $this->monto,
             'ultimos4' => $this->ultimos4,
             'referencia' => $this->referencia,

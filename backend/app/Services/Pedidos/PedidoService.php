@@ -118,11 +118,14 @@ class PedidoService
         return $this->cerrar($pedido, EstadoPedido::Cancelado, $actor, $motivo ?? 'Cancelado por la cafetería.');
     }
 
-    /** El cliente solo cancela pedidos pendientes (permiso `pedidos.cancelar_propios`). */
+    /**
+     * El cliente cancela mientras no empiece la preparación (pendiente o confirmado),
+     * con devolución de stock y reembolso si ya pagó. Permiso `pedidos.cancelar_propios`.
+     */
     public function cancelarPorCliente(Pedido $pedido, User $cliente): Pedido
     {
-        if ($pedido->estado !== EstadoPedido::Pendiente) {
-            throw new OperacionNoPermitidaException('Solo puede cancelar pedidos pendientes. Comuníquese con la cafetería.');
+        if (! $pedido->estado->cancelablePorCliente()) {
+            throw new OperacionNoPermitidaException('Su pedido ya se está preparando y no puede cancelarse. Comuníquese con la cafetería.');
         }
 
         return $this->cerrar($pedido, EstadoPedido::Cancelado, $cliente, 'Cancelado por el cliente.');
@@ -142,19 +145,20 @@ class PedidoService
     /** Cancelar o anular: devuelve stock y libera el pago (reembolso si estaba cobrado). */
     private function cerrar(Pedido $pedido, EstadoPedido $a, ?User $actor, string $motivo): Pedido
     {
-        $reembolsado = false;
+        /** @var EstadoPago|null $dinero Se asigna por referencia al liberar el pago. */
+        $dinero = null;
 
-        $pedido = $this->transicionar($pedido, $a, $actor, $motivo, function (Pedido $p) use ($actor, $motivo, &$reembolsado): void {
+        $pedido = $this->transicionar($pedido, $a, $actor, $motivo, function (Pedido $p) use ($actor, $motivo, &$dinero): void {
             $this->inventario->devolver($p);
-            $reembolsado = $this->pagos->liberar($p, $actor, $motivo);
-        }, function () use (&$reembolsado): bool {
-            return $reembolsado; // por referencia: se conoce tras liberar el pago
+            $dinero = $this->pagos->liberar($p, $actor, $motivo);
+        }, function () use (&$dinero): ?EstadoPago {
+            return $dinero; // por referencia: se conoce tras liberar el pago
         });
 
         // Cancelaciones y anulaciones del personal quedan en la auditoría (spec §4.9.5).
         if ($actor !== null && ! $pedido->esDe($actor)) {
             event(new AccionAuditable("pedido_{$a->value}", $actor, $pedido, null, [
-                'codigo' => $pedido->codigo, 'motivo' => $motivo, 'reembolso' => $reembolsado,
+                'codigo' => $pedido->codigo, 'motivo' => $motivo, 'pago' => $dinero?->value,
             ], $pedido->empresa_id));
         }
 
@@ -163,11 +167,11 @@ class PedidoService
 
     /**
      * @param  (callable(Pedido): void)|null  $antes  Reglas y efectos propios de la transición.
-     * @param  (callable(): bool)|null  $reembolso  Si hubo reembolso (para el correo).
+     * @param  (callable(): ?EstadoPago)|null  $dinero  Situación del pago al cerrar (para el correo).
      */
-    private function transicionar(Pedido $pedido, EstadoPedido $a, ?User $actor, ?string $motivo = null, ?callable $antes = null, ?callable $reembolso = null): Pedido
+    private function transicionar(Pedido $pedido, EstadoPedido $a, ?User $actor, ?string $motivo = null, ?callable $antes = null, ?callable $dinero = null): Pedido
     {
-        return DB::transaction(function () use ($pedido, $a, $actor, $motivo, $antes, $reembolso): Pedido {
+        return DB::transaction(function () use ($pedido, $a, $actor, $motivo, $antes, $dinero): Pedido {
             $pedido = Pedido::query()->whereKey($pedido->getKey())->lockForUpdate()->firstOrFail();
             $de = $pedido->estado;
 
@@ -185,7 +189,7 @@ class PedidoService
 
             $pedido->update(['estado' => $a]);
             $pedido->registrarEstado($de, $a, $actor, $motivo);
-            event(new PedidoCambioDeEstado($pedido, $de, $a, $motivo, $reembolso !== null && $reembolso()));
+            event(new PedidoCambioDeEstado($pedido, $de, $a, $motivo, $dinero === null ? null : $dinero()));
 
             return $pedido;
         });
