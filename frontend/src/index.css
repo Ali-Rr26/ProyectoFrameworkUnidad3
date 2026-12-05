@@ -1,9 +1,11 @@
 @import 'tailwindcss';
 
-/* Paleta turquesa (spec 5.7). Los tokens semánticos y el modo oscuro se completan en la Fase 6. */
+/* Modo oscuro por clase en <html> (spec 5.8). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Paleta turquesa (spec 5.7) y tokens semánticos que cambian con el tema (spec 5.8). */
 @theme {
   --color-primary: #20b2aa;
-  --color-primary-hover: #008080;
   --color-primary-soft: #5dc1b9;
   --color-primary-bright: #40d9d8;
   --color-primary-muted: #338b85;
@@ -12,8 +14,67 @@
   --color-primary-deep: #005954;
   --color-accent: #00ced1;
   --color-accent-hover: #40e5e8;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-border: var(--border);
+  --color-border-input: var(--border-input);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-hover-fg: var(--primary-hover-fg);
+  --color-link: var(--link);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+}
+
+:root {
+  color-scheme: light;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --border-input: #64748b;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --primary-hover: #008080;
+  /* Texto sobre el botón primario #20b2aa en claro: oscuro (5.52:1), nunca blanco. */
+  --primary-fg: #042f2e;
+  /* Blanco solo sobre #008080 (4.77:1). */
+  --primary-hover-fg: #ffffff;
+  --link: #008080;
+  --ring: #20b2aa;
+  --danger: #dc2626;
+  --success: #15803d;
+  --warning: #b45309;
+  --info: #0369a1;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a1a1a;
+  --surface: #102626;
+  --surface-alt: #163333;
+  --border: #1f4040;
+  --border-input: #5b8a86;
+  --text: #e2f1f0;
+  --text-muted: #94b8b5;
+  --primary-hover: #40d9d8;
+  --primary-fg: #042f2e;
+  --primary-hover-fg: #042f2e;
+  --link: #5dc1b9;
+  --ring: #40d9d8;
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --info: #38bdf8;
 }
 
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-background text-text antialiased;
 }

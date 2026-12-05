@@ -128,7 +128,15 @@ Comandos: `npm run dev | build | test | lint | typecheck | format | format:check
 |---|---|
 | `main.tsx` | Monta React con `QueryClientProvider` (`staleTime` 30 s, sin refetch al enfocar). |
 | `App.tsx` | Página temporal de la Fase 1: título y `SystemStatus`. Será el router en la Fase 7. |
-| `index.css` | Tailwind + tokens `@theme` de la paleta turquesa (`primary`, `primary-hover`, …). Tokens semánticos y modo oscuro: Fase 6. |
+| `index.css` | Tailwind + paleta turquesa y tokens semánticos (`background`, `surface`, `text`, `border-input`, `link`, `ring`, `danger`…) que cambian con `.dark`. |
+| `index.html` | Script anti-parpadeo del tema (clave `tema` en `localStorage`). |
+| `components/ui/` | Componentes genéricos exportados por `index.ts` (Button, Input, Select, Modal, Table, Badge, Timeline, EmptyState, ErrorState, Spinner, Toast). |
+| `components/layout/` | `PublicLayout`, `AppShell` (sidebar lg+, menú móvil), `PageHeader`, `ThemeToggle`, `Marca`. |
+| `context/` + `hooks/` | `ThemeProvider`/`useTheme`, `ToastProvider`/`useToast`. |
+| `services/api.ts` | Axios único: CSRF de Sanctum, reintento en 419, evento `sesion:expirada` en 401. |
+| `utils/` | `errores.ts` (mensaje/código/errores 422 del contrato), `formato.ts` (fecha, hora, moneda), `cn.ts`. |
+| `routes/router.tsx` | Rutas con `React.lazy`; páginas en `pages/`. |
+| `features/empresas/` | Listado y detalle público de cafeterías; `EstadoApertura` (Abierto/Cerrado). |
 | `services/api.ts` | Cliente Axios único: `baseURL` `${VITE_API_URL}/api`, `withCredentials`, `withXSRFToken`, timeout 15 s. |
 | `services/health.service.ts` | `getHealth()` → `GET /api/health`. |
 | `features/health/hooks/useHealth.ts` | `useQuery` con `QUERY_KEYS.health`. |

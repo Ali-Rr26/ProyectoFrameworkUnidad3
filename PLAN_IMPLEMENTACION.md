@@ -153,7 +153,9 @@ en este orden; ninguna agrega middleware (reglas/05).
 4. Correos: confirmada, rechazada, cancelada; aviso a Supervisores de grupos grandes.
 5. Pruebas: doble reserva simultánea (debe fallar una con `409`), franjas fuera de horario, aislamiento.
 
-### Fase 6 — Frontend base, tema y modo oscuro (en paralelo a Fases 2–5)
+### Fase 6 — Frontend base, tema y modo oscuro (en paralelo a Fases 2–5) ✅
+
+Datos siempre del backend real (sin mocks en la app; los mocks solo existen en pruebas unitarias).
 
 1. Tokens de la paleta turquesa y del modo oscuro (spec 5.7–5.8), script anti-parpadeo, `useTheme`.
 2. Axios centralizado (`withCredentials`, CSRF, manejo de 401/419), `QueryClient`.

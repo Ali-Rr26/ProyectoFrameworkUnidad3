@@ -6,6 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#20b2aa" />
     <title>Plataforma Cafeterías</title>
+    <!-- Aplica el tema antes de montar React (evita el parpadeo). Clave: constants/theme.constants.ts -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('tema');
+          var oscuro =
+            t === 'oscuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', oscuro);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

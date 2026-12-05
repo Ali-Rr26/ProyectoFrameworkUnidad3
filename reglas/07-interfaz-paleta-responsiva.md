@@ -33,6 +33,10 @@ bordes de campos de formulario, íconos y anillos de foco.
 | `ring` `#40d9d8` sobre `surface` oscuro | 9.14 ✅ | Foco modo oscuro |
 | `#042f2e` sobre `primary-hover` oscuro `#40d9d8` | 8.36 ✅ | Botón primario en hover (oscuro) |
 | `border-input` `#5b8a86` sobre `surface` oscuro | 4.09 ✅ | Borde de campos (modo oscuro) |
+| `info` `#0369a1` (sky-700) sobre blanco | 5.93 ✅ | Texto informativo (claro) |
+| `info` `#38bdf8` (sky-400) sobre `surface` oscuro | 7.39 ✅ | Texto informativo (oscuro) |
+| `link` `#008080` sobre `surface-alt` `#f1f5f9` | **4.36** ❌ | No usar texto de marca sobre `surface-alt`; ítem activo del menú usa `text` + borde `primary` |
+| `link` `#5dc1b9` sobre `surface-alt` oscuro `#163333` | 6.30 ✅ | Enlaces sobre filas/inputs (oscuro) |
 | `border` decorativo (`#e2e8f0` / `#1f4040`) | 1.2–1.4 | Solo separadores decorativos, **nunca** para delimitar un campo |
 
 Estados (texto sobre fondo): `red-600` sobre blanco 4.83, `green-700` 5.02,
