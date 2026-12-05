@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\App;
 
+use App\Enums\EstadoPedido;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pedidos\ActualizarEstadoPedidoRequest;
 use App\Http\Requests\Pedidos\MotivoRequest;
 use App\Http\Resources\PedidoResource;
 use App\Models\Pedido;
@@ -55,6 +57,22 @@ class TransicionPedidoController extends Controller
     public function anular(MotivoRequest $request, Pedido $pedido): PedidoResource
     {
         return $this->respuesta($this->pedidos->anular($pedido, $this->actor($request), (string) $request->motivo()));
+    }
+
+    /** PUT /pedidos/{pedido}/estado: misma lógica que las rutas por acción, destino en el cuerpo. */
+    public function actualizar(ActualizarEstadoPedidoRequest $request, Pedido $pedido): PedidoResource
+    {
+        $actor = $this->actor($request);
+
+        return $this->respuesta(match ($request->destino()) {
+            EstadoPedido::Confirmado => $this->pedidos->aceptarEfectivo($pedido, $actor),
+            EstadoPedido::EnPreparacion => $this->pedidos->preparar($pedido, $actor),
+            EstadoPedido::Listo => $this->pedidos->marcarListo($pedido, $actor),
+            EstadoPedido::Entregado => $this->pedidos->entregar($pedido, $actor),
+            EstadoPedido::Cancelado => $this->pedidos->cancelar($pedido, $actor, $request->motivo()),
+            EstadoPedido::Anulado => $this->pedidos->anular($pedido, $actor, (string) $request->motivo()),
+            EstadoPedido::Pendiente => throw new \LogicException('La validación excluye «pendiente».'),
+        });
     }
 
     private function actor(Request $request): User

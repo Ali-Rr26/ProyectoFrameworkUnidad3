@@ -116,6 +116,17 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] Pruebas: cada transición con rol permitido/no permitido, 409 de transición, rollback por stock, pago idempotente, tarjeta rechazada y reintento, comprobante, aislamiento A ↔ B, horario, scheduler (31 pruebas nuevas)
 - [ ] Prueba de stock con peticiones realmente concurrentes: cubierto por `lockForUpdate` en orden por `id`; PHPUnit no ejecuta peticiones en paralelo (pendiente para pruebas de carga)
 
+## Fase 4b · Caso práctico U3 T4
+
+> Lo que pide el caso práctico y faltaba (PLAN §2 Fase 4b).
+
+- [x] Token Bearer: `POST /api/auth/tokens` y `DELETE /api/auth/tokens/actual` (Sanctum, hash en BD, `SANCTUM_EXPIRATION`, `sanctum:prune-expired` diario; mismas reglas que el login)
+- [x] `PUT /api/app/pedidos/{uuid}/estado` con `{estado, motivo?}`: mismo servicio, permiso y motivo que las rutas por acción
+- [x] Pruebas escritas: `TokenTest` (5) y `TransicionPedidoTest::test_put_estado_*` — pendiente ejecutarlas el usuario
+- [ ] Entrega a domicilio: zonas, recargo, direcciones, `en_camino`, Repartidor
+- [ ] PDF del pedido generado en cola
+- [ ] Row-Level Security de PostgreSQL
+
 ## Fase 5 · Reservas
 
 > Reservas de mesa con capacidad y sin solapamientos (§1.3 Reserva).

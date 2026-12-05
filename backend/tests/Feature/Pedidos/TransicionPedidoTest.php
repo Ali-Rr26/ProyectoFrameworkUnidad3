@@ -133,6 +133,27 @@ class TransicionPedidoTest extends TestCase
         Notification::assertSentTo($this->cliente, PagoReembolsadoNotification::class);
     }
 
+    public function test_put_estado_usa_las_mismas_reglas_que_las_rutas_por_accion(): void
+    {
+        $pedido = $this->pedidoCreado('efectivo');
+        $operador = $this->personal(Rol::Operador, $this->empresa);
+        $estado = fn (array $cuerpo) => $this->actingAs($operador)->putJson($this->url($pedido, 'estado'), $cuerpo);
+
+        $estado(['estado' => 'entregado'])->assertStatus(409)->assertJsonPath('code', 'TRANSICION_NO_PERMITIDA');
+        $estado(['estado' => 'pendiente'])->assertUnprocessable()->assertJsonValidationErrors('estado');
+        $estado(['estado' => 'confirmado'])->assertOk()->assertJsonPath('data.estado', 'confirmado');
+        $estado(['estado' => 'cancelado', 'motivo' => 'Sin insumos'])->assertForbidden(); // solo Supervisor
+
+        $supervisor = $this->personal(Rol::Supervisor, $this->empresa);
+        $this->actingAs($supervisor)->putJson($this->url($pedido, 'estado'), ['estado' => 'cancelado'])
+            ->assertUnprocessable()->assertJsonValidationErrors('motivo');
+        $this->actingAs($supervisor)->putJson($this->url($pedido, 'estado'), ['estado' => 'cancelado', 'motivo' => 'Sin insumos'])
+            ->assertOk()->assertJsonPath('data.estado', 'cancelado');
+
+        $ajeno = Pedido::factory()->for(Empresa::factory())->create();
+        $this->actingAs($operador)->putJson($this->url($ajeno, 'estado'), ['estado' => 'confirmado'])->assertNotFound();
+    }
+
     public function test_listado_filtra_por_estado_y_no_muestra_otras_empresas(): void
     {
         $this->pedidoCreado('efectivo');
