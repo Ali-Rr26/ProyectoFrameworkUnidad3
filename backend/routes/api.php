@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\App\AuditoriaController;
 use App\Http\Controllers\App\BloqueoMesaController;
 use App\Http\Controllers\App\CategoriaController;
 use App\Http\Controllers\App\CierreEspecialController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\App\MesaController;
 use App\Http\Controllers\App\PagoController;
 use App\Http\Controllers\App\PedidoController;
 use App\Http\Controllers\App\ProductoController;
+use App\Http\Controllers\App\ReporteController;
 use App\Http\Controllers\App\ReservaController;
 use App\Http\Controllers\App\TransicionPedidoController;
 use App\Http\Controllers\App\UsuarioController;
@@ -25,6 +27,7 @@ use App\Http\Controllers\Cliente\PedidoController as PedidoClienteController;
 use App\Http\Controllers\Cliente\ReservaController as ReservaClienteController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Plataforma\EmpresaController;
+use App\Http\Controllers\Plataforma\ReporteController as ReportePlataformaController;
 use App\Http\Controllers\Public\CatalogoController;
 use App\Http\Controllers\Public\DisponibilidadController;
 use App\Http\Controllers\Public\EmpresaController as EmpresaPublicaController;
@@ -128,6 +131,12 @@ Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'thro
     foreach (['aprobar' => 'aprobar', 'rechazar' => 'rechazar', 'checkin' => 'checkin', 'completar' => 'completar', 'no-asistio' => 'noAsistio', 'cancelar' => 'cancelar'] as $ruta => $metodo) {
         Route::post("/reservas/{reserva}/{$ruta}", [ReservaController::class, $metodo])->name("reservas.{$ruta}");
     }
+    // Reportes: del día (Supervisor) e históricos con ?formato=csv (Administrador); auditoría.
+    Route::get('/reportes/hoy', [ReporteController::class, 'hoy'])->name('reportes.hoy');
+    foreach (['ventas', 'productos', 'reservas'] as $reporte) {
+        Route::get("/reportes/{$reporte}", [ReporteController::class, $reporte])->name("reportes.{$reporte}");
+    }
+    Route::get('/auditoria', AuditoriaController::class)->name('auditoria');
     Route::get('/pagos', [PagoController::class, 'index'])->name('pagos.index');
     Route::post('/pagos/{pago}/aprobar', [PagoController::class, 'aprobar'])->name('pagos.aprobar');
     Route::post('/pagos/{pago}/rechazar', [PagoController::class, 'rechazar'])->name('pagos.rechazar');
@@ -139,4 +148,6 @@ Route::prefix('plataforma')->name('plataforma.')->middleware(['auth:sanctum', 'c
     Route::apiResource('empresas', EmpresaController::class)->except('destroy');
     Route::post('/empresas/{empresa}/suspender', [EmpresaController::class, 'suspender'])->name('empresas.suspender');
     Route::post('/empresas/{empresa}/reactivar', [EmpresaController::class, 'reactivar'])->name('empresas.reactivar');
+    Route::get('/reportes/empresas', [ReportePlataformaController::class, 'empresas'])->name('reportes.empresas');
+    Route::get('/auditoria', [ReportePlataformaController::class, 'auditoria'])->name('auditoria');
 });

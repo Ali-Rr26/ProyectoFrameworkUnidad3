@@ -84,6 +84,7 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 | `app/Services/Pedidos/ComprobantePedidoService.php` | PDF del pedido (vista `resources/views/pdf/comprobante-pedido.blade.php`); lo encola `Listeners/GenerarComprobante` → `Jobs/GenerarComprobantePedido`. |
 | `app/Support/ContextoRls.php` | Fija/limpia `app.empresa_id` en PostgreSQL para RLS (lo llama `EmpresaActual`); migración `2026_12_09_000001_activar_row_level_security`. |
 | `app/Services/Reservas/ReservaService.php` | Reservas §1.3: crear (auto-asignación con EXCLUDE), disponibilidad, aprobar/rechazar, check-in, completar, no asistió, cancelar; `Console/Commands/CerrarReservasVencidas`. |
+| `app/Services/Reportes/ReporteService.php` | Reportes §4.9.3: ventas por día, más vendidos, reservas (inasistencia, ocupación), del día y por empresa; `AuditoriaQuery` (operaciones vs completa); CSV con `app/Support/Csv.php` (BOM, anti-inyección de fórmulas). |
 | `app/Services/Horario/HorarioService.php` | Reglas de §1.4: abierto, corte de pedidos, franja válida, próxima apertura; edición de horario y cierres. |
 | `app/Services/Empresas/ConfiguracionService.php` | Parámetros por empresa con auditoría. |
 | `app/Services/Empresas/EmpresaService.php` | Alta con primer Administrador, configuración y horario (transacción), edición, suspensión. |
