@@ -26,4 +26,5 @@ enum CodigoError: string
     case StockInsuficiente = 'STOCK_INSUFICIENTE';
     case ProductoNoDisponible = 'PRODUCTO_NO_DISPONIBLE';
     case ComprobanteEnProceso = 'COMPROBANTE_EN_PROCESO';
+    case SinDisponibilidad = 'SIN_DISPONIBILIDAD';
 }

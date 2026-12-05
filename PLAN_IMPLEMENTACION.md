@@ -145,7 +145,7 @@ en este orden; ninguna agrega middleware (reglas/05).
 - *`preventLazyLoading` en desarrollo:* se sigue usando Eloquent; solo se obliga a cargar
   relaciones con `with()` para evitar N+1. En producción no lanza error.
 
-### Fase 5 — Reservas
+### Fase 5 — Reservas ✅ (2026-12-05)
 
 1. Migraciones: `reservas`, `reserva_mesa` con `tstzrange` + `EXCLUDE USING gist`.
 2. `ReservaService`: disponibilidad por franja, asignación automática de mesas, confirmación automática o pendiente por grupo grande.

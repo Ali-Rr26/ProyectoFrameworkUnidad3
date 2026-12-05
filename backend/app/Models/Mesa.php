@@ -26,4 +26,10 @@ class Mesa extends Model
     {
         return $this->hasMany(BloqueoMesa::class);
     }
+
+    /** @return HasMany<ReservaMesa, $this> */
+    public function asignaciones(): HasMany
+    {
+        return $this->hasMany(ReservaMesa::class);
+    }
 }
