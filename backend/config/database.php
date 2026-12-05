@@ -91,6 +91,8 @@ return [
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),
             'username' => env('DB_USERNAME', 'root'),
+            // Rol sin BYPASSRLS al que cambian las peticiones HTTP (Row-Level Security).
+            'rls_role' => env('DB_RLS_ROLE'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',

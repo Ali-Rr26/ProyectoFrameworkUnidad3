@@ -8,6 +8,7 @@ use App\Models\Empresa;
  * Empresa de la petición en curso. La establece solo el middleware ResolveEmpresa
  * (reglas/05); la leen EmpresaScope, las Policies y los Services.
  * Registrada como `scoped`: se reinicia en cada petición y cada trabajo en cola.
+ * También fija `app.empresa_id` en PostgreSQL para las políticas RLS (ContextoRls).
  */
 class EmpresaActual
 {
@@ -16,6 +17,7 @@ class EmpresaActual
     public function establecer(Empresa $empresa): void
     {
         $this->empresa = $empresa;
+        app(ContextoRls::class)->fijarEmpresa($empresa->id);
     }
 
     public function get(): ?Empresa
@@ -42,5 +44,6 @@ class EmpresaActual
     public function limpiar(): void
     {
         $this->empresa = null;
+        app(ContextoRls::class)->limpiar();
     }
 }

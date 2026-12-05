@@ -51,6 +51,10 @@ Cada empresa de demostración trae 3 categorías con productos (algunos con stoc
 y entrega a domicilio activa: zonas «Centro» ($1.50) y «Norte» ($2.50), pedido mínimo $5 y
 envío gratis desde $25.
 
+Row-Level Security: las peticiones HTTP usan el rol `DB_RLS_ROLE` (por defecto `cafeterias_app`,
+lo crea la migración si el usuario puede crear roles; en producción, el DBA). Tras cambiar
+variables de entorno: `docker compose up -d`.
+
 Al actualizar una base existente con roles nuevos (p. ej. Repartidor):
 `docker compose exec backend php artisan db:seed --class=RolesYPermisosSeeder` (idempotente).
 

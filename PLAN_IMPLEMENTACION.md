@@ -127,7 +127,7 @@ en este orden; ninguna agrega middleware (reglas/05).
    (dompdf + Blade) → disco privado `empresas/{uuid}/pedidos/{uuid}.pdf`; descarga para el
    cliente y el personal con `PedidoPolicy` (otra empresa: 404; aún no generado: 409
    `COMPROBANTE_EN_PROCESO`). Incluye subtotal, envío y total; solo últimos 4 dígitos.
-4. **`feature/aislamiento-rls-postgresql`**: políticas RLS en las tablas con `empresa_id`
+4. **`feature/aislamiento-rls-postgresql`** ✅ (2026-12-05; simplificado: sin `app.user_id` ni `app.bypass`, ver checklist): políticas RLS en las tablas con `empresa_id`
    (pedidos y pagos también por `user_id` del cliente; tablas hijas por `EXISTS`);
    variables `app.empresa_id`, `app.user_id`, `app.bypass` fijadas en `EmpresaActual` y
    limpiadas al terminar la petición y cada trabajo de cola; `bypass` explícito y auditado

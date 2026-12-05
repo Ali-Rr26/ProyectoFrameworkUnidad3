@@ -24,6 +24,7 @@ x-backend: &backend
     DB_PORT: 5432
     DB_DATABASE: ${DB_DATABASE:-cafeterias}
     DB_USERNAME: ${DB_USERNAME:-cafeterias}
+    DB_RLS_ROLE: ${DB_RLS_ROLE:-cafeterias_app}
     DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
     MAIL_HOST: mailpit
     MAIL_PORT: 1025

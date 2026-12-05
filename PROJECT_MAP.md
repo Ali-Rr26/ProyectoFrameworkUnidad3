@@ -82,6 +82,7 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 | `app/Services/Pagos/` | `PagoService` (estados del pago, reembolso), `CobroService` (tarjeta fuera de la transacción, comprobante, verificación), `Pasarela/` (`PasarelaPago`, `PasarelaSimulada`, `DatosTarjeta` sin persistir). |
 | `app/Services/Envios/` | `EnvioService` (domicilio activo, zona, pedido mínimo, envío gratis), `TarifaEnvio` (interfaz) → `TarifaPorZona`. `PedidoService` usa `DatosEntrega` y expone `cotizar`, `asignarRepartidor`, `enviar`. |
 | `app/Services/Pedidos/ComprobantePedidoService.php` | PDF del pedido (vista `resources/views/pdf/comprobante-pedido.blade.php`); lo encola `Listeners/GenerarComprobante` → `Jobs/GenerarComprobantePedido`. |
+| `app/Support/ContextoRls.php` | Fija/limpia `app.empresa_id` en PostgreSQL para RLS (lo llama `EmpresaActual`); migración `2026_12_09_000001_activar_row_level_security`. |
 | `app/Services/Horario/HorarioService.php` | Reglas de §1.4: abierto, corte de pedidos, franja válida, próxima apertura; edición de horario y cierres. |
 | `app/Services/Empresas/ConfiguracionService.php` | Parámetros por empresa con auditoría. |
 | `app/Services/Empresas/EmpresaService.php` | Alta con primer Administrador, configuración y horario (transacción), edición, suspensión. |
