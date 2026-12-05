@@ -167,9 +167,9 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 
 > Cierre del sistema (§12 criterios de aceptación).
 
-- [ ] Reportes por empresa con CSV; globales para Superadmin
+- [x] Reportes por empresa con CSV; globales para Superadmin (`/api/app/reportes/*`, `/api/app/auditoria`, `/api/plataforma/reportes/empresas`, `/api/plataforma/auditoria`; `tests/Feature/Reportes/ReporteTest.php`)
 - [ ] Sin N+1, índices revisados con `EXPLAIN ANALYZE`
-- [ ] `composer audit` y `npm audit` sin vulnerabilidades altas; Lighthouse ≥ 90 en accesibilidad
+- [ ] `composer audit` y `npm audit` sin vulnerabilidades altas; Lighthouse ≥ 90 en accesibilidad (`composer audit` limpio; `npm audit` y Lighthouse pendientes del frontend)
 - [ ] README con usuarios de prueba por rol y empresa y tarjetas de la pasarela simulada
 - [ ] Instalación limpia desde cero siguiendo solo el README
 

@@ -176,7 +176,7 @@ en este orden; ninguna agrega middleware (reglas/05).
 
 ### Fase 8 — Reportes, calidad y documentación
 
-1. Reportes por empresa (ventas por día, más vendidos, ocupación, inasistencias) con CSV; globales para Superadmin.
+1. ✅ Reportes por empresa (ventas por día, más vendidos, ocupación, inasistencias) con CSV; globales para Superadmin. Auditoría: Supervisor ve operaciones (`AuditoriaQuery::OPERACIONES`), Administrador toda la de su empresa, Superadmin la global.
 2. N+1 (`Model::preventLazyLoading()`), índices, `EXPLAIN ANALYZE` de consultas principales.
 3. `composer audit`, `npm audit`, Lighthouse (accesibilidad ≥ 90 en ambos temas).
 4. README: requisitos, primera instalación, comandos Docker, usuarios de prueba por rol y empresa, tarjetas de prueba de la pasarela, Mailpit, pruebas.
