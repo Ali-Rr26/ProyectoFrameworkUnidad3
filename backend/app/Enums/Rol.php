@@ -10,6 +10,7 @@ namespace App\Enums;
 enum Rol: string
 {
     case Cliente = 'cliente';
+    case Repartidor = 'repartidor';
     case Operador = 'operador';
     case Supervisor = 'supervisor';
     case Administrador = 'administrador';
@@ -19,6 +20,7 @@ enum Rol: string
     {
         return match ($this) {
             self::Cliente => 'Cliente',
+            self::Repartidor => 'Repartidor',
             self::Operador => 'Operador',
             self::Supervisor => 'Supervisor',
             self::Administrador => 'Administrador',
@@ -31,6 +33,7 @@ enum Rol: string
     {
         return match ($this) {
             self::Cliente => 10,
+            self::Repartidor => 15,
             self::Operador => 20,
             self::Supervisor => 30,
             self::Administrador => 40,
@@ -41,7 +44,7 @@ enum Rol: string
     /** El personal pertenece a una empresa; Clientes y Superadmin, no (§1.8). */
     public function requiereEmpresa(): bool
     {
-        return in_array($this, [self::Operador, self::Supervisor, self::Administrador], true);
+        return in_array($this, [self::Repartidor, self::Operador, self::Supervisor, self::Administrador], true);
     }
 
     /** @return list<Permiso> */
@@ -65,6 +68,8 @@ enum Rol: string
                 Permiso::PedidosCancelarPropios, Permiso::ReservasCrear,
                 Permiso::ReservasVerPropias, Permiso::ReservasCancelarPropias,
             ],
+            // Solo los pedidos a domicilio que le asignan (PedidoPolicy).
+            self::Repartidor => [Permiso::PedidosRepartir],
             self::Operador => $operador,
             self::Supervisor => $supervisor,
             self::Administrador => [

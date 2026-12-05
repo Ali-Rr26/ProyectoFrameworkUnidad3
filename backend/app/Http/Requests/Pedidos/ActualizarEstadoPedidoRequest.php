@@ -17,7 +17,7 @@ class ActualizarEstadoPedidoRequest extends FormRequest
 {
     /** Destinos que el personal puede pedir; `pendiente` solo existe al crear. */
     private const DESTINOS = [
-        EstadoPedido::Confirmado, EstadoPedido::EnPreparacion, EstadoPedido::Listo,
+        EstadoPedido::Confirmado, EstadoPedido::EnPreparacion, EstadoPedido::Listo, EstadoPedido::EnCamino,
         EstadoPedido::Entregado, EstadoPedido::Cancelado, EstadoPedido::Anulado,
     ];
 
@@ -26,6 +26,7 @@ class ActualizarEstadoPedidoRequest extends FormRequest
         return Gate::inspect(match ($this->destinoSolicitado()) {
             EstadoPedido::Cancelado => 'cancelar',
             EstadoPedido::Anulado => 'anular',
+            EstadoPedido::EnCamino, EstadoPedido::Entregado => 'entregar',
             default => 'procesar',
         }, $this->route('pedido'));
     }

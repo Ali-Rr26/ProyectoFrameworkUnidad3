@@ -18,6 +18,7 @@ enum Permiso: string
     case PedidosProcesar = 'pedidos.procesar';
     case PedidosCancelarConfirmados = 'pedidos.cancelar_confirmados';
     case PedidosAnular = 'pedidos.anular';
+    case PedidosRepartir = 'pedidos.repartir';
     case PagosVerificar = 'pagos.verificar';
     case PagosReembolsar = 'pagos.reembolsar';
     case ReservasCrear = 'reservas.crear';
@@ -50,6 +51,7 @@ enum Permiso: string
             self::PedidosProcesar => 'Confirmar, preparar, marcar listo, entregar y cancelar pendientes',
             self::PedidosCancelarConfirmados => 'Cancelar pedidos confirmados o en preparación',
             self::PedidosAnular => 'Anular pedidos entregados',
+            self::PedidosRepartir => 'Ver pedidos asignados, marcarlos en camino y entregados',
             self::PagosVerificar => 'Aprobar o rechazar transferencias y registrar efectivo',
             self::PagosReembolsar => 'Marcar pagos como reembolsados',
             self::ReservasCrear => 'Crear reservas propias',

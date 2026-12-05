@@ -206,7 +206,8 @@ empresa**: es una plataforma mínima funcional real.
 - **Cancelación del cliente ampliada:** la spec (§1.3) solo la permitía en `pendiente`; se
   amplió a `confirmado` (antes de preparar), como las apps reales, porque con tarjeta el
   pedido se confirma al instante y el cliente nunca habría podido cancelar.
-- **Entrega a domicilio y recargo por envío:** fuera de alcance; documentado como mejora
-  futura en `PLAN_IMPLEMENTACION.md` §3.
+- **Entrega a domicilio y recargo por envío:** implementado (Fase 4b.2). Pendiente como
+  mejora: reembolso parcial sin el envío cuando la entrega falla por el cliente y tarifa
+  por distancia.
 - **Eliminar mesas con reservas:** se resolverá en la Fase 5 (FK `restrict` → desactivar).
 - ~~**Sin control de versiones**~~ resuelto: repositorio git inicializado (2026-12-04).

@@ -80,6 +80,7 @@ Comandos (desde la raíz): `docker compose exec backend php artisan …` ·
 | `app/Services/Mesas/MesaService.php` | Bloqueos de mesas por franja. |
 | `app/Services/Pedidos/PedidoService.php` | Crear pedido (horario, stock con `lockForUpdate`, total en servidor, idempotencia) y transiciones §1.3; cancelar/anular devuelve stock y libera el pago. |
 | `app/Services/Pagos/` | `PagoService` (estados del pago, reembolso), `CobroService` (tarjeta fuera de la transacción, comprobante, verificación), `Pasarela/` (`PasarelaPago`, `PasarelaSimulada`, `DatosTarjeta` sin persistir). |
+| `app/Services/Envios/` | `EnvioService` (domicilio activo, zona, pedido mínimo, envío gratis), `TarifaEnvio` (interfaz) → `TarifaPorZona`. `PedidoService` usa `DatosEntrega` y expone `cotizar`, `asignarRepartidor`, `enviar`. |
 | `app/Services/Horario/HorarioService.php` | Reglas de §1.4: abierto, corte de pedidos, franja válida, próxima apertura; edición de horario y cierres. |
 | `app/Services/Empresas/ConfiguracionService.php` | Parámetros por empresa con auditoría. |
 | `app/Services/Empresas/EmpresaService.php` | Alta con primer Administrador, configuración y horario (transacción), edición, suspensión. |

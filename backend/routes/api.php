@@ -13,16 +13,19 @@ use App\Http\Controllers\App\PedidoController;
 use App\Http\Controllers\App\ProductoController;
 use App\Http\Controllers\App\TransicionPedidoController;
 use App\Http\Controllers\App\UsuarioController;
+use App\Http\Controllers\App\ZonaEnvioController;
 use App\Http\Controllers\Auth\ContrasenaController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\Auth\SesionController;
 use App\Http\Controllers\Auth\TokenController;
+use App\Http\Controllers\Cliente\DireccionController;
 use App\Http\Controllers\Cliente\PagoController as PagoClienteController;
 use App\Http\Controllers\Cliente\PedidoController as PedidoClienteController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Plataforma\EmpresaController;
 use App\Http\Controllers\Public\CatalogoController;
 use App\Http\Controllers\Public\EmpresaController as EmpresaPublicaController;
+use App\Http\Controllers\Public\EntregaController;
 use Illuminate\Support\Facades\Route;
 
 // Grupos de rutas y su middleware: reglas/04-api-rest.md y reglas/05-middleware.md.
@@ -56,6 +59,7 @@ Route::prefix('public')->name('public.')->group(function (): void {
         Route::get('/categorias', [CatalogoController::class, 'categorias'])->name('categorias');
         Route::get('/productos', [CatalogoController::class, 'productos'])->name('productos');
         Route::get('/horario', [CatalogoController::class, 'horario'])->name('horario');
+        Route::get('/entrega', EntregaController::class)->name('entrega');
         Route::get('/productos/{producto}/imagen', [CatalogoController::class, 'imagen'])->name('productos.imagen');
     });
 });
@@ -63,6 +67,8 @@ Route::prefix('public')->name('public.')->group(function (): void {
 // Cliente: sus pedidos en cualquier cafetería; crear pedido fija la empresa del slug.
 Route::prefix('cliente')->name('cliente.')->middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::post('/empresas/{empresa:slug}/pedidos', [PedidoClienteController::class, 'store'])->middleware('empresa')->name('pedidos.store');
+    Route::post('/empresas/{empresa:slug}/envio/cotizar', [PedidoClienteController::class, 'cotizar'])->middleware('empresa')->name('envio.cotizar');
+    Route::apiResource('direcciones', DireccionController::class)->except('show')->parameters(['direcciones' => 'direccion']);
     Route::get('/pedidos', [PedidoClienteController::class, 'index'])->name('pedidos.index');
     Route::get('/pedidos/{pedido}', [PedidoClienteController::class, 'show'])->name('pedidos.show');
     Route::post('/pedidos/{pedido}/cancelar', [PedidoClienteController::class, 'cancelar'])->name('pedidos.cancelar');
@@ -93,6 +99,7 @@ Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'thro
 
     Route::get('/configuracion', [ConfiguracionController::class, 'show'])->name('configuracion.show');
     Route::patch('/configuracion', [ConfiguracionController::class, 'update'])->name('configuracion.update');
+    Route::apiResource('zonas-envio', ZonaEnvioController::class)->except('destroy')->parameters(['zonas-envio' => 'zona']);
 
     // Pedidos: Operador procesa; Supervisor cancela confirmados y anula (spec §1.3).
     Route::get('/pedidos', [PedidoController::class, 'index'])->name('pedidos.index');
@@ -100,6 +107,9 @@ Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'thro
     foreach (['confirmar', 'preparar', 'listo', 'entregar', 'cancelar', 'anular'] as $accion) {
         Route::post("/pedidos/{pedido}/{$accion}", [TransicionPedidoController::class, $accion])->name("pedidos.{$accion}");
     }
+    // Domicilio: asignar repartidor y salida («Enviado» del caso práctico).
+    Route::post('/pedidos/{pedido}/repartidor', [TransicionPedidoController::class, 'asignarRepartidor'])->name('pedidos.repartidor');
+    Route::post('/pedidos/{pedido}/en-camino', [TransicionPedidoController::class, 'enCamino'])->name('pedidos.en-camino');
     // Equivalente REST del caso práctico: el estado destino va en el cuerpo.
     Route::put('/pedidos/{pedido}/estado', [TransicionPedidoController::class, 'actualizar'])->name('pedidos.estado');
     Route::get('/pagos', [PagoController::class, 'index'])->name('pagos.index');

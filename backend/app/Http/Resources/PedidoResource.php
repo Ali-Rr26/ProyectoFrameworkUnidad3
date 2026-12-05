@@ -23,10 +23,19 @@ class PedidoResource extends JsonResource
             'uuid' => $this->uuid,
             'codigo' => $this->codigo,
             'estado' => $this->estado->value,
-            'estado_etiqueta' => $this->estado->etiqueta(),
+            'estado_etiqueta' => $this->etiquetaEstado(),
             // Para el botón «Cancelar» del cliente (antes de que empiece la preparación).
             'puede_cancelar' => $request->user()?->id === $this->user_id && $this->estado->cancelablePorCliente(),
+            'tipo_entrega' => $this->tipo_entrega->value,
+            'subtotal' => $this->subtotal,
+            'costo_envio' => $this->costo_envio,
             'total' => $this->total,
+            'direccion_entrega' => $this->direccion_entrega,
+            'repartidor' => $this->whenLoaded('repartidor', fn (): ?array => $this->repartidor === null ? null : [
+                'uuid' => $this->repartidor->uuid,
+                'nombre' => $this->repartidor->nombre,
+                'telefono' => $this->repartidor->telefono,
+            ]),
             'notas' => $this->notas,
             'empresa' => $this->whenLoaded('empresa', fn (): array => [
                 'nombre' => $this->empresa->nombre,

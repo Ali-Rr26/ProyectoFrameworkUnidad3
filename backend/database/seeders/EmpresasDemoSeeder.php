@@ -6,6 +6,7 @@ use App\Enums\Rol;
 use App\Models\Empresa;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\ZonaEnvio;
 use App\Services\Empresas\EmpresaService;
 use Illuminate\Database\Seeder;
 
@@ -33,13 +34,31 @@ class EmpresasDemoSeeder extends Seeder
                     'password' => $password,
                 ], null);
 
-            foreach ([Rol::Supervisor, Rol::Operador] as $rol) {
+            foreach ([Rol::Supervisor, Rol::Operador, Rol::Repartidor] as $rol) {
                 $this->usuario("{$rol->value}@{$datos['slug']}.test", "{$rol->nombre()} {$datos['nombre']}", $rol, $password, $empresa);
             }
+
+            $this->entregaADomicilio($empresa);
         }
 
         foreach (['ana.cliente@correo.test' => 'Ana Torres', 'luis.cliente@correo.test' => 'Luis Mora'] as $email => $nombre) {
             $this->usuario($email, $nombre, Rol::Cliente, $password);
+        }
+    }
+
+    /** Domicilio activo con dos zonas ficticias: mínimo $5, envío gratis desde $25. */
+    private function entregaADomicilio(Empresa $empresa): void
+    {
+        $empresa->configuracion()->updateOrCreate([], [
+            'entrega_domicilio' => true, 'pedido_minimo_domicilio' => '5.00', 'envio_gratis_desde' => '25.00',
+        ]);
+
+        foreach (['Centro' => '1.50', 'Norte' => '2.50'] as $nombre => $costo) {
+            $existe = ZonaEnvio::query()->withoutGlobalScopes()->where('empresa_id', $empresa->id)->where('nombre', $nombre)->exists();
+
+            if (! $existe) {
+                (new ZonaEnvio(['nombre' => $nombre, 'costo' => $costo]))->empresa()->associate($empresa)->save();
+            }
         }
     }
 

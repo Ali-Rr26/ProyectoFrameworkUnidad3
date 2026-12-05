@@ -55,8 +55,11 @@ atención que limita la operación.
 3.  Notificaciones dentro de la aplicación (campana con contador).
 4.  Recordatorio de reserva por correo 2 horas antes.
 
-**Fuera de alcance:** entrega a domicilio (requiere direcciones, zonas y
-rol repartidor), facturación electrónica, pasarela de pago real,
+**Entrega a domicilio** (añadida el 2026-12-05 por el caso práctico U3 T4): retiro o
+domicilio por pedido, zonas con recargo por empresa, direcciones del cliente, estado
+`en_camino` y rol Repartidor (detalle en `PLAN_IMPLEMENTACION.md`, Fase 4b.2).
+
+**Fuera de alcance:** facturación electrónica, pasarela de pago real,
 cupones, reseñas y aplicación móvil.
 
 ### 1.3 Estados y transiciones

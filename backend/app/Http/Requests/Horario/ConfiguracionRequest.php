@@ -22,6 +22,9 @@ class ConfiguracionRequest extends FormRequest
             'duracion_reserva_minutos' => ['sometimes', 'integer', 'min:15', 'max:480'],
             'cancelacion_reserva_horas' => ['sometimes', 'integer', 'min:0', 'max:72'],
             'minutos_sin_pago' => ['sometimes', 'integer', 'min:5', 'max:240'],
+            'entrega_domicilio' => ['sometimes', 'boolean'],
+            'pedido_minimo_domicilio' => ['sometimes', 'numeric', 'decimal:0,2', 'min:0', 'max:9999'],
+            'envio_gratis_desde' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999'],
         ];
     }
 }

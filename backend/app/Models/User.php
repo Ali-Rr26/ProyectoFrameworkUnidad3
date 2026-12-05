@@ -68,6 +68,12 @@ class User extends Authenticatable
         return $this->hasMany(Pedido::class);
     }
 
+    /** @return HasMany<Direccion, $this> */
+    public function direcciones(): HasMany
+    {
+        return $this->hasMany(Direccion::class);
+    }
+
     /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
