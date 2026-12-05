@@ -22,7 +22,9 @@ Tailwind, Docker Compose. **Entorno:** solo local.
 | Pagos | Pasarela simulada detrás de una interfaz + transferencia con comprobante + efectivo | 1.5 |
 | Cancelación del cliente | Como las apps de retiro en local: hasta que empieza la preparación (`pendiente` o `confirmado`), con devolución de stock y reembolso. Después, solo el Supervisor con motivo (ajusta la tabla §1.3; decidido 2026-12-04) | 1.3 |
 | Reembolsos | Pedido cobrado y cancelado/anulado → pago `por_reembolsar`. Tarjeta: la pasarela devuelve tras el commit (si falla, queda para el Supervisor). Transferencia y efectivo: el Supervisor confirma la devolución (`pagos.reembolsar`). Transferencia en revisión de un pedido cancelado: primero la verifica el Operador (`pagos.verificar`); si el dinero llegó, pasa a `por_reembolsar` | 1.3, 4.9.2 |
-| Envío a domicilio | Fuera de alcance (§1.2): solo retiro en el local, sin estado «enviado» ni recargo. Queda como mejora futura (§3) | 1.2 |
+| Envío a domicilio | Dentro del alcance (decidido 2026-12-05, caso práctico U3 T4; ajusta §1.2): retiro o domicilio por pedido; recargo por zona calculado en el servidor; estado `en_camino` (= «Enviado» del caso práctico); rol Repartidor. Fase 4b.2 | 1.2, 1.3 |
+| Autenticación API | Además de la cookie de la SPA, token Bearer con tokens personales de Sanctum (`POST /api/auth/tokens`): hash en BD, vencimiento y revocación inmediata. Sustituye al JWT del caso práctico con la misma propiedad (sin sesión por petición) | 4.9.6 |
+| Aislamiento en BD | Row-Level Security de PostgreSQL como segunda capa bajo el filtro global por empresa (Fase 4b.4) | 1.8 |
 | Correos | Por cola (driver `database`), capturados con Mailpit en local | 1.6 |
 | Despliegue | Solo local con Docker Compose | 10 |
 
@@ -101,6 +103,48 @@ actualizado.
 5. Correos por cola: confirmado, listo, cancelado/anulado, pago rechazado.
 6. Pruebas: cada transición con rol permitido y no permitido, rollback, stock concurrente, pago idempotente, horario.
 
+### Fase 4b — Caso práctico U3 T4 (flujos de trabajo del backend)
+
+Cubre lo que pide el caso práctico y el proyecto aún no tenía. Cuatro ramas desde main,
+en este orden; ninguna agrega middleware (reglas/05).
+
+1. **`feature/tokens-api-y-estado-pedido`** ✅ (2026-12-05): `POST /api/auth/tokens`
+   (email, password, dispositivo → token Bearer, se muestra una vez) y
+   `DELETE /api/auth/tokens/actual`; reutiliza `AuthService` (inactivos, empresa
+   suspendida, `throttle:auth`); vence con `SANCTUM_EXPIRATION`; `sanctum:prune-expired`
+   diario. `PUT /api/app/pedidos/{uuid}/estado` `{estado, motivo?}`: adaptador que llama a
+   los mismos métodos de `PedidoService`, con el mismo permiso y motivo obligatorio.
+2. **`feature/entrega-a-domicilio`**: `zonas_envio` (por empresa), `direcciones` (del
+   cliente), campos en `pedidos` (`tipo_entrega`, `subtotal`, `costo_envio`, copia de la
+   dirección, `repartidor_id`; CHECK `total = subtotal + costo_envio`); interfaz
+   `TarifaEnvio` (`TarifaPorZona`) enlazada en el contenedor; `POST
+   /cliente/empresas/{slug}/envio/cotizar`; estado `en_camino` solo para domicilio
+   (migración que reemplaza el CHECK, sin `migrate:fresh`); rol Repartidor con asignación
+   por el Operador (misma empresa); correo «va en camino». Cancelación del cliente: misma
+   regla (hasta antes de preparar); `en_camino` solo el Supervisor con motivo y reembolso.
+3. **`feature/comprobante-pdf-pedido`**: al confirmarse el pedido, listener en cola →
+   `GenerarComprobantePedido` (`ShouldBeUnique`, reintentos) → `ComprobantePedidoService`
+   (dompdf + Blade) → disco privado `empresas/{uuid}/pedidos/{uuid}.pdf`; descarga para el
+   cliente y el personal con `PedidoPolicy` (otra empresa: 404; aún no generado: 409
+   `COMPROBANTE_EN_PROCESO`). Incluye subtotal, envío y total; solo últimos 4 dígitos.
+4. **`feature/aislamiento-rls-postgresql`**: políticas RLS en las tablas con `empresa_id`
+   (pedidos y pagos también por `user_id` del cliente; tablas hijas por `EXISTS`);
+   variables `app.empresa_id`, `app.user_id`, `app.bypass` fijadas en `EmpresaActual` y
+   limpiadas al terminar la petición y cada trabajo de cola; `bypass` explícito y auditado
+   para el Superadmin y los comandos programados; usuario de BD de la aplicación sin
+   `BYPASSRLS` y `FORCE ROW LEVEL SECURITY`. Riesgo: PgBouncer en modo transacción.
+
+**Diferencias con el caso práctico (se justifican, no se cambian):**
+
+- *Nombres de estados:* Pendiente = `pendiente`, Pagado = `confirmado`, Procesando =
+  `en_preparacion`, Enviado = `en_camino` (domicilio) o `listo` (retiro), Cancelado =
+  `cancelado`/`anulado`. Es la misma máquina de estados (409 si la transición no vale).
+- *Esquema compartido con `empresa_id`* en lugar de una base por empresa: una sola
+  migración, bajo costo con muchas empresas y reportes del Superadmin; la RLS (4b.4) cubre
+  el riesgo de un olvido en el código.
+- *`preventLazyLoading` en desarrollo:* se sigue usando Eloquent; solo se obliga a cargar
+  relaciones con `with()` para evitar N+1. En producción no lanza error.
+
 ### Fase 5 — Reservas
 
 1. Migraciones: `reservas`, `reserva_mesa` con `tstzrange` + `EXCLUDE USING gist`.
@@ -152,14 +196,10 @@ No aplican mientras el sistema sea local, pero el diseño ya las permite:
 - **Backend:** `APP_DEBUG=false`, cachés de Laravel (`config`, `route`, `view`, `event`), OPcache, `composer --no-dev --optimize-autoloader`, migraciones como paso explícito de despliegue.
 - **Sesión:** cookies `Secure`, `HttpOnly`, `SameSite=Lax`.
 - **Seguridad:** HSTS, CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`; rate limiting; secretos fuera de las imágenes.
-- **Multiempresa:** activar Row-Level Security; Redis si hay varias instancias.
+- **Multiempresa:** Redis si hay varias instancias (la RLS se activa en la Fase 4b.4).
 - **Pagos:** reemplazar `PasarelaSimulada` por una pasarela real con webhooks firmados.
-- **Mejora futura — entrega a domicilio** (hoy fuera de alcance, §1.2): direcciones del
-  cliente y zonas de cobertura por empresa; **recargo por envío** configurable por empresa
-  (fijo o por zona) guardado en el pedido como línea aparte del total; estados `en_camino`
-  (enviado) y `entregado` con hora; rol **Repartidor** con asignación de pedidos; regla de
-  cancelación del cliente «hasta antes del envío»; seguimiento del estado en la línea de
-  tiempo y correo «su pedido va en camino»; reportes de envíos y recargos.
+- **Mejora futura — envíos:** reembolso parcial sin el costo de envío cuando la entrega
+  falla por el cliente; tarifa por distancia (PostGIS); factura electrónica del SRI.
 - **Correo:** proveedor SMTP real (SPF/DKIM) en lugar de Mailpit.
 - **BD:** respaldos diarios con `pg_dump` y prueba de restauración; `pg_stat_statements`.
 - **Frontend:** assets con hash y `Cache-Control: immutable`; `index.html` sin caché; Brotli.
@@ -171,6 +211,6 @@ No aplican mientras el sistema sea local, pero el diseño ya las permite:
 ## 4. Orden y dependencias
 
 ```text
-Fase 1 ─► Fase 2 ─► Fase 3 ─► Fase 4 ─► Fase 5 ─► Fase 7 ─► Fase 8
+Fase 1 ─► Fase 2 ─► Fase 3 ─► Fase 4 ─► Fase 4b ─► Fase 5 ─► Fase 7 ─► Fase 8
    └────► Fase 6 (tema y componentes, en paralelo) ─┘
 ```

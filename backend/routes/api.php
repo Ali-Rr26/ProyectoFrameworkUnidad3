@@ -16,6 +16,7 @@ use App\Http\Controllers\App\UsuarioController;
 use App\Http\Controllers\Auth\ContrasenaController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\Auth\SesionController;
+use App\Http\Controllers\Auth\TokenController;
 use App\Http\Controllers\Cliente\PagoController as PagoClienteController;
 use App\Http\Controllers\Cliente\PedidoController as PedidoClienteController;
 use App\Http\Controllers\HealthController;
@@ -34,12 +35,15 @@ Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::post('/register', RegistroController::class)->name('register');
         Route::post('/forgot-password', [ContrasenaController::class, 'solicitar'])->name('password.email');
         Route::post('/reset-password', [ContrasenaController::class, 'restablecer'])->name('password.update');
+        // Clientes externos (Thunder Client, móvil): token Bearer en vez de cookie.
+        Route::post('/tokens', [TokenController::class, 'store'])->name('tokens.store');
     });
 
     // `me` se consulta en cada carga de la SPA: usa el límite general, no el de credenciales.
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         Route::get('/me', [SesionController::class, 'show'])->name('me');
         Route::post('/logout', [SesionController::class, 'destroy'])->name('logout');
+        Route::delete('/tokens/actual', [TokenController::class, 'destroy'])->name('tokens.destroy');
     });
 });
 
@@ -96,6 +100,8 @@ Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'thro
     foreach (['confirmar', 'preparar', 'listo', 'entregar', 'cancelar', 'anular'] as $accion) {
         Route::post("/pedidos/{pedido}/{$accion}", [TransicionPedidoController::class, $accion])->name("pedidos.{$accion}");
     }
+    // Equivalente REST del caso práctico: el estado destino va en el cuerpo.
+    Route::put('/pedidos/{pedido}/estado', [TransicionPedidoController::class, 'actualizar'])->name('pedidos.estado');
     Route::get('/pagos', [PagoController::class, 'index'])->name('pagos.index');
     Route::post('/pagos/{pago}/aprobar', [PagoController::class, 'aprobar'])->name('pagos.aprobar');
     Route::post('/pagos/{pago}/rechazar', [PagoController::class, 'rechazar'])->name('pagos.rechazar');

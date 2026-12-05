@@ -4,6 +4,7 @@ namespace App\Services\Usuarios;
 
 use App\Enums\Rol;
 use App\Exceptions\AccesoDenegadoException;
+use App\Exceptions\OperacionNoPermitidaException;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
@@ -12,6 +13,8 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\NewAccessToken;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /** Credenciales y estado de la cuenta. La sesión HTTP la gestiona el controlador. */
 class AuthService
@@ -81,5 +84,29 @@ class AuthService
         if ($estado !== Password::PASSWORD_RESET) {
             throw ValidationException::withMessages(['email' => __($estado)]);
         }
+    }
+
+    /**
+     * Token personal para clientes externos (Authorization: Bearer). La base guarda solo
+     * su hash; vence según SANCTUM_EXPIRATION y se revoca al desactivar al usuario.
+     * La empresa no viaja en el token: se resuelve del usuario en cada petición.
+     */
+    public function emitirToken(User $user, string $dispositivo): NewAccessToken
+    {
+        $minutos = config('sanctum.expiration');
+
+        return $user->createToken($dispositivo, ['*'], is_numeric($minutos) ? now()->addMinutes((int) $minutos) : null);
+    }
+
+    /** Revoca el token con el que se hizo la petición; la sesión de la SPA usa /auth/logout. */
+    public function revocarTokenActual(User $user): void
+    {
+        $token = $user->currentAccessToken();
+
+        if (! $token instanceof PersonalAccessToken) {
+            throw new OperacionNoPermitidaException('La sesión del navegador se cierra con /api/auth/logout.');
+        }
+
+        $token->delete();
     }
 }
