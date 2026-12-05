@@ -136,6 +136,13 @@ Comandos: `npm run dev | build | test | lint | typecheck | format | format:check
 | `services/api.ts` | Axios único: CSRF de Sanctum, reintento en 419, evento `sesion:expirada` en 401. |
 | `utils/` | `errores.ts` (mensaje/código/errores 422 del contrato), `formato.ts` (fecha, hora, moneda), `cn.ts`. |
 | `routes/router.tsx` | Rutas con `React.lazy`; páginas en `pages/`. |
+| `constants/navigation.constants.ts` + `utils/menu.ts` | Menú por permisos (`MENU_PERSONAL`, `MENU_CLIENTE`); `inicioPara` decide la pantalla inicial. Las rutas del panel toman sus permisos de aquí. |
+| `context/AuthProvider` · `routes/RequireAuth`, `RequirePermission`, `InicioPanel` | Sesión (`/api/auth/me` en TanStack Query), guards y redirección por rol; `hooks/useCan`. |
+| `context/CarritoProvider` | Carrito del cliente (una cafetería, `localStorage`); el backend recalcula el total. |
+| `hooks/useMutacion`, `hooks/useFormularioModal` | Mutación con invalidación y aviso; formularios crear/editar en `FormModal` con errores 422. |
+| `components/ui/QueryState` | Cargando / error / vacío / contenido para toda vista con datos. |
+| `services/*.service.ts` | `http.ts` (datos, páginas, `Idempotency-Key`), `auth`, `catalogo`, `pedidos`, `reservas`, `administracion`, `plataforma`. |
+| `pages/` · `pages/app/` · `pages/plataforma/` | Público y cliente · panel de la empresa · Superadmin. |
 | `features/empresas/` | Listado y detalle público de cafeterías; `EstadoApertura` (Abierto/Cerrado). |
 | `services/api.ts` | Cliente Axios único: `baseURL` `${VITE_API_URL}/api`, `withCredentials`, `withXSRFToken`, timeout 15 s. |
 | `services/health.service.ts` | `getHealth()` → `GET /api/health`. |

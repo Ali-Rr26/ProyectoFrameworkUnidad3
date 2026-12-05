@@ -154,14 +154,14 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 
 > Pantallas de cada tipo de usuario (§4.9.6; `reglas/06`).
 
-- [ ] `AuthProvider`, `RequireAuth`, `RequirePermission`, `useCan`, inicio por rol
-- [ ] Visitante: empresas, catálogo, login, registro
-- [ ] Cliente: carrito, checkout y pago, mis pedidos y reservas, nueva reserva, línea de tiempo
-- [ ] Operador: tablero de pedidos, verificación de pagos, reservas del día
-- [ ] Supervisor: bandeja de excepciones, disponibilidad, reportes del turno
-- [ ] Administrador: catálogo, mesas, personal, horario, reportes, auditoría
-- [ ] Superadmin: empresas, métricas globales
-- [ ] Rutas con `React.lazy`; pruebas de rutas, formularios y estados
+- [x] `AuthProvider`, `RequireAuth`, `RequirePermission`, `useCan`, inicio por rol; menú armado con los permisos de `/api/auth/me` (`MENU_PERSONAL`, `MENU_CLIENTE`, `utils/menu.ts`)
+- [x] Visitante: empresas, catálogo, login, registro
+- [x] Cliente: carrito, checkout y pago, mis pedidos y reservas, nueva reserva, línea de tiempo
+- [x] Operador: tablero de pedidos, verificación de pagos, reservas del día
+- [x] Supervisor: bandeja de excepciones, disponibilidad, reportes del turno
+- [x] Administrador: catálogo, mesas, personal, horario, reportes, auditoría
+- [x] Superadmin: empresas, métricas globales
+- [x] Rutas con `React.lazy`; pruebas de rutas, formularios, estados y menú según permisos (sin datos simulados: toda pantalla consume la API)
 
 ## Fase 8 · Reportes, calidad y documentación
 
