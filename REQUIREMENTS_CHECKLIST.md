@@ -126,7 +126,7 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] Entrega a domicilio: `zonas_envio` (CRUD Administrador), `direcciones` del cliente, `tipo_entrega`/`subtotal`/`costo_envio`/copia de la dirección en el pedido (CHECK `total = subtotal + costo_envio`), `TarifaEnvio` → `TarifaPorZona`, pedido mínimo y envío gratis por empresa, cotización, opciones públicas, estado `en_camino`, rol Repartidor (solo ve lo asignado), correo «en camino»
 - [x] Pruebas escritas: `EntregaDomicilioTest` (8) — pendiente ejecutarlas el usuario
 - [x] PDF del pedido en cola: `GenerarComprobante` (al confirmar y al entregar) → `GenerarComprobantePedido` (`ShouldBeUnique`, 3 intentos) → `ComprobantePedidoService` (dompdf, disco privado por empresa); descarga `GET /api/cliente|app/pedidos/{uuid}/comprobante-pdf` (409 `COMPROBANTE_EN_PROCESO`, otra empresa 404). Pruebas escritas: `ComprobantePedidoTest` (2)
-- [ ] Row-Level Security de PostgreSQL
+- [x] Row-Level Security: políticas `<tabla>_por_empresa` en 13 tablas con `empresa_id` (`ENABLE` + `FORCE`), función `app_empresa_actual()`; `EmpresaActual` fija `app.empresa_id` (`ContextoRls`) y se limpia al terminar la petición y cada trabajo; HTTP usa `SET ROLE` a `DB_RLS_ROLE` (sin BYPASSRLS). Sin empresa (Superadmin, cliente, consola) no restringe: protegen las Policies. `users` fuera (el personal ve a sus clientes). Pruebas escritas: `RowLevelSecurityTest` (2)
 
 ## Fase 5 · Reservas
 
