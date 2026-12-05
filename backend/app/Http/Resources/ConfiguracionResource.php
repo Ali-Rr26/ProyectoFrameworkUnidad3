@@ -15,6 +15,7 @@ class ConfiguracionResource extends JsonResource
         return $this->resource->only([
             'corte_pedidos_minutos', 'limite_personas_grupo', 'duracion_reserva_minutos',
             'cancelacion_reserva_horas', 'minutos_sin_pago',
+            'entrega_domicilio', 'pedido_minimo_domicilio', 'envio_gratis_desde',
         ]);
     }
 }

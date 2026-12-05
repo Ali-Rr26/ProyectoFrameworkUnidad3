@@ -25,6 +25,7 @@ class PedidoFactory extends Factory
             'user_id' => User::factory(),
             'codigo' => 'P-'.strtoupper(Str::random(6)),
             'estado' => EstadoPedido::Pendiente,
+            'subtotal' => '5.00',
             'total' => '5.00',
             'idempotency_key' => (string) Str::uuid(),
         ];

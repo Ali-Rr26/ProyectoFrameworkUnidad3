@@ -43,10 +43,16 @@ Datos ficticios creados por los seeders (solo fuera de producción). Contraseña
 | Administrador | `admin@cafe-aroma.test` | `admin@esquina-del-te.test` |
 | Supervisor | `supervisor@cafe-aroma.test` | `supervisor@esquina-del-te.test` |
 | Operador | `operador@cafe-aroma.test` | `operador@esquina-del-te.test` |
+| Repartidor | `repartidor@cafe-aroma.test` | `repartidor@esquina-del-te.test` |
 | Cliente (global) | `ana.cliente@correo.test`, `luis.cliente@correo.test` | (los mismos) |
 | Superadmin (plataforma) | `superadmin@cafeterias.test` | — |
 
-Cada empresa de demostración trae 3 categorías con productos (algunos con stock) y 7 mesas.
+Cada empresa de demostración trae 3 categorías con productos (algunos con stock) y 7 mesas,
+y entrega a domicilio activa: zonas «Centro» ($1.50) y «Norte» ($2.50), pedido mínimo $5 y
+envío gratis desde $25.
+
+Al actualizar una base existente con roles nuevos (p. ej. Repartidor):
+`docker compose exec backend php artisan db:seed --class=RolesYPermisosSeeder` (idempotente).
 
 ### Pagos de prueba (pasarela simulada)
 

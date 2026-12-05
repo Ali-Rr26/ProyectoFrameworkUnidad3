@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\App;
 
 use App\Enums\EstadoPedido;
+use App\Enums\Permiso;
+use App\Enums\TipoEntrega;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PedidoResource;
 use App\Models\Pedido;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
@@ -22,10 +25,16 @@ class PedidoController extends Controller
             'desde' => ['sometimes', 'date'],
             'hasta' => ['sometimes', 'date', 'after_or_equal:desde'],
             'codigo' => ['sometimes', 'string', 'max:20'],
+            'tipo_entrega' => ['sometimes', Rule::enum(TipoEntrega::class)],
         ]);
+        /** @var User $actor */
+        $actor = $request->user();
 
         $pedidos = Pedido::query()
-            ->with(['cliente', 'items.producto', 'ultimoPago'])
+            ->with(['cliente', 'items.producto', 'ultimoPago', 'repartidor'])
+            // Repartidor: solo los pedidos que le asignaron.
+            ->when(! $actor->tienePermiso(Permiso::PedidosVerTodos), fn ($q) => $q->where('repartidor_id', $actor->id))
+            ->when($filtros['tipo_entrega'] ?? null, fn ($q, string $tipo) => $q->where('tipo_entrega', $tipo))
             ->when($filtros['estado'] ?? null, fn ($q, string $estado) => $q->where('estado', $estado))
             ->when($filtros['desde'] ?? null, fn ($q, string $desde) => $q->whereDate('created_at', '>=', $desde))
             ->when($filtros['hasta'] ?? null, fn ($q, string $hasta) => $q->whereDate('created_at', '<=', $hasta))
@@ -40,6 +49,6 @@ class PedidoController extends Controller
     {
         $this->authorize('view', $pedido);
 
-        return new PedidoResource($pedido->load(['cliente', 'items.producto', 'ultimoPago', 'historial']));
+        return new PedidoResource($pedido->load(['cliente', 'items.producto', 'ultimoPago', 'historial', 'repartidor']));
     }
 }

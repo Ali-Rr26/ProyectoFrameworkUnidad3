@@ -15,7 +15,7 @@ class ConfiguracionService
         return $empresa->configuracion()->firstOrCreate();
     }
 
-    /** @param  array<string, int>  $datos */
+    /** @param  array<string, mixed>  $datos */
     public function actualizar(Empresa $empresa, array $datos, User $actor): Configuracion
     {
         $configuracion = $this->de($empresa);

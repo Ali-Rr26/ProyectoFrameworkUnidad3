@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Enums\EstadoPago;
 use App\Enums\EstadoPedido;
+use App\Enums\TipoEntrega;
 use App\Models\Pedido;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,7 +41,11 @@ class EstadoPedidoNotification extends Notification implements ShouldQueue
             EstadoPedido::Confirmado => $this->resumen(
                 $mensaje->subject("Pedido {$codigo} confirmado")->line("Su pedido {$codigo} fue confirmado."),
                 $pedido,
-            )->line('Le avisaremos cuando esté listo para retirar.'),
+            )->line($pedido->tipo_entrega === TipoEntrega::Domicilio
+                ? 'Le avisaremos cuando salga hacia su dirección.'
+                : 'Le avisaremos cuando esté listo para retirar.'),
+            EstadoPedido::EnCamino => $mensaje->subject("Pedido {$codigo} en camino")
+                ->line("Su pedido {$codigo} va en camino a: ".($pedido->direccion_entrega['calle'] ?? 'su dirección').'.'),
             EstadoPedido::Listo => $mensaje->subject("Pedido {$codigo} listo para retirar")
                 ->line("Su pedido {$codigo} está listo. Puede retirarlo en {$pedido->empresa->nombre}."),
             default => $mensaje->subject("Pedido {$codigo} ".mb_strtolower($this->estado->etiqueta()))
@@ -57,6 +62,10 @@ class EstadoPedidoNotification extends Notification implements ShouldQueue
     {
         foreach ($pedido->items as $item) {
             $mensaje->line("{$item->cantidad} × {$item->producto->nombre}: \${$item->subtotal()}");
+        }
+
+        if ($pedido->tipo_entrega === TipoEntrega::Domicilio) {
+            $mensaje->line("Envío: \${$pedido->costo_envio}");
         }
 
         return $mensaje->line("**Total: \${$pedido->total}**");

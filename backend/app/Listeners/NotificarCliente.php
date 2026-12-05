@@ -3,6 +3,7 @@
 namespace App\Listeners;
 
 use App\Enums\EstadoPedido;
+use App\Enums\TipoEntrega;
 use App\Events\PagoRechazado;
 use App\Events\PagoReembolsado;
 use App\Events\PedidoCambioDeEstado;
@@ -13,12 +14,15 @@ use App\Notifications\PagoReembolsadoNotification;
 /** Correos al cliente por eventos del pedido y del pago (spec §1.6). */
 class NotificarCliente
 {
-    private const ESTADOS_NOTIFICADOS = [EstadoPedido::Confirmado, EstadoPedido::Listo, EstadoPedido::Cancelado, EstadoPedido::Anulado];
+    private const ESTADOS_NOTIFICADOS = [EstadoPedido::Confirmado, EstadoPedido::Listo, EstadoPedido::EnCamino, EstadoPedido::Cancelado, EstadoPedido::Anulado];
 
     public function handle(PedidoCambioDeEstado|PagoRechazado|PagoReembolsado $event): void
     {
         if ($event instanceof PedidoCambioDeEstado) {
-            if (in_array($event->a, self::ESTADOS_NOTIFICADOS, true)) {
+            // En domicilio, «listo» es interno: el cliente recibe «va en camino».
+            $listoInterno = $event->a === EstadoPedido::Listo && $event->pedido->tipo_entrega === TipoEntrega::Domicilio;
+
+            if (in_array($event->a, self::ESTADOS_NOTIFICADOS, true) && ! $listoInterno) {
                 $event->pedido->loadMissing('cliente')->cliente
                     ->notify(new EstadoPedidoNotification($event->pedido, $event->a, $event->motivo, $event->pago));
             }

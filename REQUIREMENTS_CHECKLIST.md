@@ -123,7 +123,8 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] Token Bearer: `POST /api/auth/tokens` y `DELETE /api/auth/tokens/actual` (Sanctum, hash en BD, `SANCTUM_EXPIRATION`, `sanctum:prune-expired` diario; mismas reglas que el login)
 - [x] `PUT /api/app/pedidos/{uuid}/estado` con `{estado, motivo?}`: mismo servicio, permiso y motivo que las rutas por acción
 - [x] Pruebas escritas: `TokenTest` (5) y `TransicionPedidoTest::test_put_estado_*` — pendiente ejecutarlas el usuario
-- [ ] Entrega a domicilio: zonas, recargo, direcciones, `en_camino`, Repartidor
+- [x] Entrega a domicilio: `zonas_envio` (CRUD Administrador), `direcciones` del cliente, `tipo_entrega`/`subtotal`/`costo_envio`/copia de la dirección en el pedido (CHECK `total = subtotal + costo_envio`), `TarifaEnvio` → `TarifaPorZona`, pedido mínimo y envío gratis por empresa, cotización, opciones públicas, estado `en_camino`, rol Repartidor (solo ve lo asignado), correo «en camino»
+- [x] Pruebas escritas: `EntregaDomicilioTest` (8) — pendiente ejecutarlas el usuario
 - [ ] PDF del pedido generado en cola
 - [ ] Row-Level Security de PostgreSQL
 

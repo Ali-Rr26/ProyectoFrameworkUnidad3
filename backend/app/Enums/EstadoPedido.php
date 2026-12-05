@@ -12,6 +12,7 @@ enum EstadoPedido: string
     case Confirmado = 'confirmado';
     case EnPreparacion = 'en_preparacion';
     case Listo = 'listo';
+    case EnCamino = 'en_camino';
     case Entregado = 'entregado';
     case Cancelado = 'cancelado';
     case Anulado = 'anulado';
@@ -23,7 +24,9 @@ enum EstadoPedido: string
             self::Pendiente => [self::Confirmado, self::Cancelado],
             self::Confirmado => [self::EnPreparacion, self::Cancelado],
             self::EnPreparacion => [self::Listo, self::Cancelado],
-            self::Listo => [self::Entregado],
+            // Retiro o domicilio: TipoEntrega::admite() decide cuál de las dos aplica.
+            self::Listo => [self::Entregado, self::EnCamino],
+            self::EnCamino => [self::Entregado, self::Cancelado],
             self::Entregado => [self::Anulado],
             self::Cancelado, self::Anulado => [],
         };
@@ -58,6 +61,7 @@ enum EstadoPedido: string
             self::Confirmado => 'Confirmado',
             self::EnPreparacion => 'En preparación',
             self::Listo => 'Listo para retirar',
+            self::EnCamino => 'En camino',
             self::Entregado => 'Entregado',
             self::Cancelado => 'Cancelado',
             self::Anulado => 'Anulado',

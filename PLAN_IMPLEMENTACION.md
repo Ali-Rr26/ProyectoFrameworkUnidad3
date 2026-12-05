@@ -114,7 +114,7 @@ en este orden; ninguna agrega middleware (reglas/05).
    suspendida, `throttle:auth`); vence con `SANCTUM_EXPIRATION`; `sanctum:prune-expired`
    diario. `PUT /api/app/pedidos/{uuid}/estado` `{estado, motivo?}`: adaptador que llama a
    los mismos métodos de `PedidoService`, con el mismo permiso y motivo obligatorio.
-2. **`feature/entrega-a-domicilio`**: `zonas_envio` (por empresa), `direcciones` (del
+2. **`feature/entrega-a-domicilio`** ✅ (2026-12-05): `zonas_envio` (por empresa), `direcciones` (del
    cliente), campos en `pedidos` (`tipo_entrega`, `subtotal`, `costo_envio`, copia de la
    dirección, `repartidor_id`; CHECK `total = subtotal + costo_envio`); interfaz
    `TarifaEnvio` (`TarifaPorZona`) enlazada en el contenedor; `POST

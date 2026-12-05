@@ -5,6 +5,7 @@ namespace App\Http\Controllers\App;
 use App\Enums\EstadoPedido;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pedidos\ActualizarEstadoPedidoRequest;
+use App\Http\Requests\Pedidos\AsignarRepartidorRequest;
 use App\Http\Requests\Pedidos\MotivoRequest;
 use App\Http\Resources\PedidoResource;
 use App\Models\Pedido;
@@ -42,9 +43,23 @@ class TransicionPedidoController extends Controller
         return $this->respuesta($this->pedidos->marcarListo($pedido, $this->actor($request)));
     }
 
+    /** Domicilio: el Operador asigna el repartidor (misma empresa). */
+    public function asignarRepartidor(AsignarRepartidorRequest $request, Pedido $pedido): PedidoResource
+    {
+        return $this->respuesta($this->pedidos->asignarRepartidor($pedido, $request->repartidor(), $this->actor($request)));
+    }
+
+    /** Domicilio: sale con el repartidor (Operador o el repartidor asignado). */
+    public function enCamino(Request $request, Pedido $pedido): PedidoResource
+    {
+        $this->authorize('entregar', $pedido);
+
+        return $this->respuesta($this->pedidos->enviar($pedido, $this->actor($request)));
+    }
+
     public function entregar(Request $request, Pedido $pedido): PedidoResource
     {
-        $this->authorize('procesar', $pedido);
+        $this->authorize('entregar', $pedido);
 
         return $this->respuesta($this->pedidos->entregar($pedido, $this->actor($request)));
     }
@@ -68,6 +83,7 @@ class TransicionPedidoController extends Controller
             EstadoPedido::Confirmado => $this->pedidos->aceptarEfectivo($pedido, $actor),
             EstadoPedido::EnPreparacion => $this->pedidos->preparar($pedido, $actor),
             EstadoPedido::Listo => $this->pedidos->marcarListo($pedido, $actor),
+            EstadoPedido::EnCamino => $this->pedidos->enviar($pedido, $actor),
             EstadoPedido::Entregado => $this->pedidos->entregar($pedido, $actor),
             EstadoPedido::Cancelado => $this->pedidos->cancelar($pedido, $actor, $request->motivo()),
             EstadoPedido::Anulado => $this->pedidos->anular($pedido, $actor, (string) $request->motivo()),
@@ -83,6 +99,6 @@ class TransicionPedidoController extends Controller
 
     private function respuesta(Pedido $pedido): PedidoResource
     {
-        return new PedidoResource($pedido->load(['cliente', 'items.producto', 'ultimoPago', 'historial']));
+        return new PedidoResource($pedido->load(['cliente', 'items.producto', 'ultimoPago', 'historial', 'repartidor']));
     }
 }

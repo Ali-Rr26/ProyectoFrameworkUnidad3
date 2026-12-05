@@ -9,8 +9,11 @@ use App\Models\CierreEspecial;
 use App\Models\Mesa;
 use App\Models\Producto;
 use App\Models\User;
+use App\Models\ZonaEnvio;
 use App\Policies\CatalogoPolicy;
 use App\Policies\ConfiguracionPolicy;
+use App\Services\Envios\TarifaEnvio;
+use App\Services\Envios\TarifaPorZona;
 use App\Services\Pagos\Pasarela\PasarelaPago;
 use App\Services\Pagos\Pasarela\PasarelaSimulada;
 use App\Support\EmpresaActual;
@@ -31,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Pasarela simulada (spec §1.5); una real solo cambia este enlace.
         $this->app->bind(PasarelaPago::class, PasarelaSimulada::class);
+        $this->app->bind(TarifaEnvio::class, TarifaPorZona::class);
     }
 
     public function boot(): void
@@ -57,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
             Gate::policy($modelo, CatalogoPolicy::class);
         }
         Gate::policy(CierreEspecial::class, ConfiguracionPolicy::class);
+        Gate::policy(ZonaEnvio::class, ConfiguracionPolicy::class);
 
         // Grupo /api/plataforma: Gate::before lo concede solo al Superadmin.
         Gate::define('plataforma', fn (User $user): bool => false);

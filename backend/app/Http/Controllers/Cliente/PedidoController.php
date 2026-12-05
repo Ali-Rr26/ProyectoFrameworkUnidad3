@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Cliente;
 
 use App\Enums\MetodoPago;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pedidos\CotizarEnvioRequest;
 use App\Http\Requests\Pedidos\StorePedidoRequest;
 use App\Http\Resources\PedidoResource;
 use App\Models\Empresa;
@@ -17,7 +18,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 /** Pedidos del cliente: los suyos en todas las cafeterías (spec §4.9.5). */
 class PedidoController extends Controller
 {
-    private const RELACIONES = ['empresa', 'items.producto', 'ultimoPago'];
+    private const RELACIONES = ['empresa', 'items.producto', 'ultimoPago', 'repartidor'];
 
     public function __construct(private readonly PedidoService $pedidos) {}
 
@@ -37,12 +38,18 @@ class PedidoController extends Controller
         $user = $request->user();
         $pedido = $this->pedidos->crear(
             $empresa, $user, $request->items(), $request->enum('metodo_pago', MetodoPago::class),
-            $request->validated('notas'), $request->idempotencyKey(),
+            $request->validated('notas'), $request->idempotencyKey(), $request->entrega(),
         );
 
         // Repetición con la misma clave: 200 con el pedido ya creado.
         return (new PedidoResource($pedido->load(self::RELACIONES)))
             ->response()->setStatusCode($pedido->wasRecentlyCreated ? 201 : 200);
+    }
+
+    /** Subtotal, recargo por envío y total antes de pedir (no reserva stock). */
+    public function cotizar(CotizarEnvioRequest $request, Empresa $empresa): JsonResponse
+    {
+        return response()->json(['data' => $this->pedidos->cotizar($empresa, $request->items(), $request->entrega())]);
     }
 
     public function show(Pedido $pedido): PedidoResource
