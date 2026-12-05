@@ -143,11 +143,11 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 
 > Sistema visual común (§5.7, §5.8; `reglas/06`, `reglas/07`).
 
-- [ ] Tokens semánticos claro/oscuro (incluido `border-input`) en `index.css`
-- [ ] Script anti-parpadeo, `ThemeProvider`, `useTheme`, interruptor accesible
-- [ ] Axios: manejo de 401/419 y mensajes del contrato de error
-- [ ] Componentes `ui/`: `Button`, `Input`, `Select`, `Modal`, `Table` (tarjetas en móvil), `Badge`, `Timeline`, `EmptyState`, `ErrorState`, `Spinner`, `Toast`
-- [ ] Layouts público y autenticado; indicador Abierto/Cerrado
+- [x] Tokens semánticos claro/oscuro (incluido `border-input`) en `index.css`
+- [x] Script anti-parpadeo, `ThemeProvider`, `useTheme`, interruptor accesible
+- [x] Axios: manejo de 401/419 y mensajes del contrato de error (`utils/errores.ts`)
+- [x] Componentes `ui/`: `Button`, `Input`, `Select`, `Modal`, `Table` (tarjetas en móvil), `Badge`, `Timeline`, `EmptyState`, `ErrorState`, `Spinner`, `Toast`
+- [x] Layouts público (`PublicLayout`) y autenticado (`AppShell`); indicador Abierto/Cerrado con `GET /api/public/empresas/{slug}`
 - [ ] Verificado a 360/768/1280 px en ambos temas; contraste AA
 
 ## Fase 7 · Frontend por rol
