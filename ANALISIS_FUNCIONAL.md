@@ -209,5 +209,5 @@ empresa**: es una plataforma mínima funcional real.
 - **Entrega a domicilio y recargo por envío:** implementado (Fase 4b.2). Pendiente como
   mejora: reembolso parcial sin el envío cuando la entrega falla por el cliente y tarifa
   por distancia.
-- **Eliminar mesas con reservas:** se resolverá en la Fase 5 (FK `restrict` → desactivar).
+- **Eliminar mesas con reservas:** resuelto en la Fase 5: responde 409 y se pide desactivarla.
 - ~~**Sin control de versiones**~~ resuelto: repositorio git inicializado (2026-12-04).

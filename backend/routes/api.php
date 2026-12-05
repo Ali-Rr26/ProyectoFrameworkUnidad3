@@ -11,6 +11,7 @@ use App\Http\Controllers\App\MesaController;
 use App\Http\Controllers\App\PagoController;
 use App\Http\Controllers\App\PedidoController;
 use App\Http\Controllers\App\ProductoController;
+use App\Http\Controllers\App\ReservaController;
 use App\Http\Controllers\App\TransicionPedidoController;
 use App\Http\Controllers\App\UsuarioController;
 use App\Http\Controllers\App\ZonaEnvioController;
@@ -21,9 +22,11 @@ use App\Http\Controllers\Auth\TokenController;
 use App\Http\Controllers\Cliente\DireccionController;
 use App\Http\Controllers\Cliente\PagoController as PagoClienteController;
 use App\Http\Controllers\Cliente\PedidoController as PedidoClienteController;
+use App\Http\Controllers\Cliente\ReservaController as ReservaClienteController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Plataforma\EmpresaController;
 use App\Http\Controllers\Public\CatalogoController;
+use App\Http\Controllers\Public\DisponibilidadController;
 use App\Http\Controllers\Public\EmpresaController as EmpresaPublicaController;
 use App\Http\Controllers\Public\EntregaController;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +63,7 @@ Route::prefix('public')->name('public.')->group(function (): void {
         Route::get('/productos', [CatalogoController::class, 'productos'])->name('productos');
         Route::get('/horario', [CatalogoController::class, 'horario'])->name('horario');
         Route::get('/entrega', EntregaController::class)->name('entrega');
+        Route::get('/disponibilidad', DisponibilidadController::class)->name('disponibilidad');
         Route::get('/productos/{producto}/imagen', [CatalogoController::class, 'imagen'])->name('productos.imagen');
     });
 });
@@ -68,6 +72,10 @@ Route::prefix('public')->name('public.')->group(function (): void {
 Route::prefix('cliente')->name('cliente.')->middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::post('/empresas/{empresa:slug}/pedidos', [PedidoClienteController::class, 'store'])->middleware('empresa')->name('pedidos.store');
     Route::post('/empresas/{empresa:slug}/envio/cotizar', [PedidoClienteController::class, 'cotizar'])->middleware('empresa')->name('envio.cotizar');
+    Route::post('/empresas/{empresa:slug}/reservas', [ReservaClienteController::class, 'store'])->middleware('empresa')->name('reservas.store');
+    Route::get('/reservas', [ReservaClienteController::class, 'index'])->name('reservas.index');
+    Route::get('/reservas/{reserva}', [ReservaClienteController::class, 'show'])->name('reservas.show');
+    Route::post('/reservas/{reserva}/cancelar', [ReservaClienteController::class, 'cancelar'])->name('reservas.cancelar');
     Route::apiResource('direcciones', DireccionController::class)->except('show')->parameters(['direcciones' => 'direccion']);
     Route::get('/pedidos', [PedidoClienteController::class, 'index'])->name('pedidos.index');
     Route::get('/pedidos/{pedido}', [PedidoClienteController::class, 'show'])->name('pedidos.show');
@@ -114,6 +122,12 @@ Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'thro
     Route::post('/pedidos/{pedido}/en-camino', [TransicionPedidoController::class, 'enCamino'])->name('pedidos.en-camino');
     // Equivalente REST del caso práctico: el estado destino va en el cuerpo.
     Route::put('/pedidos/{pedido}/estado', [TransicionPedidoController::class, 'actualizar'])->name('pedidos.estado');
+    // Reservas: Operador gestiona; Supervisor aprueba o rechaza grupos grandes (spec §1.3).
+    Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index');
+    Route::get('/reservas/{reserva}', [ReservaController::class, 'show'])->name('reservas.show');
+    foreach (['aprobar' => 'aprobar', 'rechazar' => 'rechazar', 'checkin' => 'checkin', 'completar' => 'completar', 'no-asistio' => 'noAsistio', 'cancelar' => 'cancelar'] as $ruta => $metodo) {
+        Route::post("/reservas/{reserva}/{$ruta}", [ReservaController::class, $metodo])->name("reservas.{$ruta}");
+    }
     Route::get('/pagos', [PagoController::class, 'index'])->name('pagos.index');
     Route::post('/pagos/{pago}/aprobar', [PagoController::class, 'aprobar'])->name('pagos.aprobar');
     Route::post('/pagos/{pago}/rechazar', [PagoController::class, 'rechazar'])->name('pagos.rechazar');

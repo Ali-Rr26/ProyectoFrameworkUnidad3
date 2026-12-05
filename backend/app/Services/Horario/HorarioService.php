@@ -166,6 +166,12 @@ class HorarioService
      *
      * @param  list<string>|null  $cierres  Fechas de cierre ya cargadas (evita una consulta por día).
      */
+    /** Turno [apertura, cierre) del día (zona de la empresa); null si ese día cierra. */
+    public function turnoDe(Empresa $empresa, CarbonImmutable $fecha): ?Franja
+    {
+        return $this->turnoDelDia($empresa, $fecha->setTimezone($empresa->zona_horaria)->startOfDay());
+    }
+
     private function turnoDelDia(Empresa $empresa, CarbonImmutable $fecha, ?array $cierres = null): ?Franja
     {
         $dia = $fecha->toDateString();

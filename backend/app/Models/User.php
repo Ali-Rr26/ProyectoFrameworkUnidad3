@@ -68,6 +68,12 @@ class User extends Authenticatable
         return $this->hasMany(Pedido::class);
     }
 
+    /** @return HasMany<Reserva, $this> */
+    public function reservas(): HasMany
+    {
+        return $this->hasMany(Reserva::class);
+    }
+
     /** @return HasMany<Direccion, $this> */
     public function direcciones(): HasMany
     {

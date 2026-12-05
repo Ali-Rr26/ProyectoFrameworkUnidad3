@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\App;
 
+use App\Exceptions\OperacionNoPermitidaException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mesas\MesaRequest;
 use App\Http\Resources\MesaResource;
@@ -46,6 +47,10 @@ class MesaController extends Controller
     public function destroy(Mesa $mesa): Response
     {
         $this->authorize('delete', $mesa);
+
+        if ($mesa->asignaciones()->exists()) {
+            throw new OperacionNoPermitidaException('La mesa tiene reservas: desactívela en lugar de eliminarla.');
+        }
         $mesa->delete();
 
         return response()->noContent();

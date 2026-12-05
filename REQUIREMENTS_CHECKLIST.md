@@ -132,11 +132,12 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 
 > Reservas de mesa con capacidad y sin solapamientos (§1.3 Reserva).
 
-- [ ] Migraciones `reservas`, `reserva_mesa` con `tstzrange` + `EXCLUDE USING gist`
-- [ ] `ReservaService`: disponibilidad, asignación de mesas, confirmación automática / grupo grande pendiente
-- [ ] Check-in, completar, inasistencia automática (15 min), cancelación del cliente (2 h antes)
-- [ ] Correos: confirmada, rechazada, cancelada; aviso a Supervisores
-- [ ] Pruebas: doble reserva simultánea → `409`, franjas fuera de horario, aislamiento
+- [x] Migraciones `reservas`, `reserva_mesa` (`periodo tstzrange`, `EXCLUDE USING gist (mesa_id WITH =, periodo WITH &&) WHERE (activa)`, FK compuestas, RLS)
+- [x] `ReservaService`: disponibilidad por franjas de 30 min (3 consultas), mesa más chica que alcance con reintento si la EXCLUDE la rechaza (`SIN_DISPONIBILIDAD` 409), grupo > límite → pendiente; Supervisor aprueba asignando mesas o rechaza con motivo
+- [x] Check-in (desde 30 min antes), completar, no asistió, cancelación del cliente hasta `cancelacion_reserva_horas`; personal con motivo; al salir de confirmada/en curso la mesa se libera (`activa = false`); scheduler `reservas:cerrar-vencidas` (no asistió a los 15 min; pendientes vencidas → rechazadas)
+- [x] Correos por cola: estado de la reserva al cliente y aviso a Supervisores por grupo grande
+- [x] Pruebas escritas: `ReservaTest` (11) — la EXCLUDE se prueba directo en la base (PHPUnit no lanza peticiones en paralelo); pendiente ejecutarlas el usuario
+- [x] Mesa con reservas no se elimina (409, se desactiva)
 
 ## Fase 6 · Frontend base, tema y modo oscuro (paralela a 2–5)
 
