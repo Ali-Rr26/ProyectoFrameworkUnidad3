@@ -162,7 +162,9 @@ Datos siempre del backend real (sin mocks en la app; los mocks solo existen en p
 3. Componentes base: `Button`, `Input`, `Select`, `Modal`, `Table`, `Badge` de estado, `Timeline`, `EmptyState`, `ErrorState`, `Spinner`, `Toast`.
 4. Layouts público y autenticado; indicador "Abierto / Cerrado".
 
-### Fase 7 — Frontend por rol
+### Fase 7 — Frontend por rol ✅
+
+El menú se arma con los permisos del usuario (no con el nombre del rol): `constants/navigation.constants.ts` define cada ítem con sus permisos y ámbito (`empresa`/`plataforma`); las mismas definiciones protegen las rutas del panel.
 
 1. `AuthProvider` (`/api/me`), `<RequireAuth>`, `<RequirePermission>`, `useCan()`, redirección por rol.
 2. Formularios con React Hook Form + Zod y errores 422 de Laravel.

@@ -1,6 +1,28 @@
 /** Claves de TanStack Query. Única fuente: no escribir arreglos literales en los hooks. */
 export const QUERY_KEYS = {
   health: ['health'],
+  me: ['me'],
   empresas: ['empresas'],
   empresa: (slug: string) => ['empresas', slug] as const,
+  categorias: (slug: string) => ['empresas', slug, 'categorias'] as const,
+  productos: (slug: string, filtros: object) => ['empresas', slug, 'productos', filtros] as const,
+  entrega: (slug: string) => ['empresas', slug, 'entrega'] as const,
+  disponibilidad: (slug: string, fecha: string, personas: number) =>
+    ['empresas', slug, 'disponibilidad', fecha, personas] as const,
+  direcciones: ['direcciones'],
+  misPedidos: ['mis-pedidos'],
+  miPedido: (uuid: string) => ['mis-pedidos', uuid] as const,
+  misReservas: ['mis-reservas'],
+  miReserva: (uuid: string) => ['mis-reservas', uuid] as const,
+  pedidos: ['app', 'pedidos'],
+  pedido: (uuid: string) => ['app', 'pedidos', uuid] as const,
+  pagos: ['app', 'pagos'],
+  reservas: ['app', 'reservas'],
+  catalogo: ['app', 'catalogo'],
+  mesas: ['app', 'mesas'],
+  usuarios: ['app', 'usuarios'],
+  horario: ['app', 'horario'],
+  reportes: ['app', 'reportes'],
+  auditoria: ['auditoria'],
+  plataforma: ['plataforma'],
 } as const;

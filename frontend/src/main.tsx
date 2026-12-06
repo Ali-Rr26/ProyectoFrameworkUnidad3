@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
+import { AuthProvider } from './context/AuthProvider';
+import { CarritoProvider } from './context/CarritoProvider';
 import { ThemeProvider } from './context/ThemeProvider';
 import { ToastProvider } from './context/ToastProvider';
 import './index.css';
@@ -29,7 +31,11 @@ createRoot(root).render(
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
-          <RouterProvider router={router} />
+          <AuthProvider>
+            <CarritoProvider>
+              <RouterProvider router={router} />
+            </CarritoProvider>
+          </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>
