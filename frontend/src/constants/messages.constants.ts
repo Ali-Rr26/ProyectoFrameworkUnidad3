@@ -1,5 +1,7 @@
 /** Mensajes para el usuario (español formal, usted). */
 export const MESSAGES = {
+  appNombre: 'Café Exprés',
+  appLema: 'Pida rápido, reserve con calma.',
   apiUnavailableTitle: 'No se pudo conectar con el servidor.',
   apiUnavailableDetail: 'Verifique que el servicio esté disponible e intente nuevamente.',
   retry: 'Reintentar',
@@ -36,4 +38,10 @@ export const MESSAGES = {
   otraCafeteria:
     'Su carrito tiene productos de otra cafetería. ¿Desea vaciarlo y empezar uno nuevo?',
   cerrarMenu: 'Cerrar menú',
+  colapsarMenu: 'Colapsar menú',
+  expandirMenu: 'Expandir menú',
+  menuUsuario: 'Menú de usuario',
+  conectadoComo: 'Conectado como',
+  salirConCarrito: (n: number) =>
+    `Tiene ${n} ${n === 1 ? 'producto' : 'productos'} en el carrito. Si cierra sesión, el carrito se vaciará.`,
 } as const;

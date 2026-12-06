@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
-import { PageHeader } from '../components/layout/PageHeader';
+import { AuthCard } from '../components/layout/AuthCard';
 import { Button, FormError, Input } from '../components/ui';
 import { MESSAGES } from '../constants/messages.constants';
 import { MENU_PERSONAL } from '../constants/navigation.constants';
@@ -42,8 +42,18 @@ export default function LoginPage() {
   });
 
   return (
-    <div className="mx-auto max-w-sm">
-      <PageHeader titulo={MESSAGES.ingresar} />
+    <AuthCard
+      titulo={MESSAGES.ingresar}
+      subtitulo="Ingrese a su cuenta para continuar."
+      pie={
+        <>
+          ¿No tiene cuenta?{' '}
+          <Link to={ROUTES.registro} className="font-semibold text-link underline">
+            {MESSAGES.registrarse}
+          </Link>
+        </>
+      }
+    >
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         <FormError mensaje={errorGeneral} />
         <Input
@@ -64,16 +74,10 @@ export default function LoginPage() {
           <input type="checkbox" className="size-5 accent-primary" {...register('recordar')} />
           Mantener la sesión iniciada
         </label>
-        <Button type="submit" disabled={!isValid} cargando={isSubmitting}>
+        <Button type="submit" className="w-full" disabled={!isValid} cargando={isSubmitting}>
           {MESSAGES.ingresar}
         </Button>
-        <p className="text-sm text-text-muted">
-          ¿No tiene cuenta?{' '}
-          <Link to={ROUTES.registro} className="text-link underline">
-            {MESSAGES.registrarse}
-          </Link>
-        </p>
       </form>
-    </div>
+    </AuthCard>
   );
 }

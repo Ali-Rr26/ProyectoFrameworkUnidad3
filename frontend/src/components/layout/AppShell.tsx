@@ -1,41 +1,58 @@
-import { useId, useState } from 'react';
+import { ChevronsLeft, ChevronsRight, Menu, X } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { MESSAGES } from '../../constants/messages.constants';
+import type { ItemMenu } from '../../constants/navigation.constants';
 import { cn } from '../../utils/cn';
 import { Button } from '../ui';
 import { Marca } from './Marca';
 import { ThemeToggle } from './ThemeToggle';
 
-export interface ItemNavegacion {
-  to: string;
-  etiqueta: string;
-}
+export type ItemNavegacion = Pick<ItemMenu, 'to' | 'etiqueta' | 'icono'>;
 
 interface AppShellProps {
   navegacion: ItemNavegacion[];
-  /** Zona derecha de la barra (usuario, cerrar sesión): la completa la Fase 7. */
+  /** Texto junto a los botones del menú (p. ej. la empresa del usuario). */
+  titulo?: string;
+  /** Rol del usuario, al pie del menú lateral. */
+  rol?: string;
+  /** Zona derecha de la barra (menú de usuario). */
   extra?: ReactNode;
 }
 
-function Enlaces({ items, onNavegar }: { items: ItemNavegacion[]; onNavegar?: () => void }) {
+/** En escritorio el menú arranca colapsado; la preferencia se recuerda. */
+const CLAVE_COLAPSADO = 'menuColapsado';
+
+function Enlaces({
+  items,
+  colapsado,
+  onNavegar,
+}: {
+  items: ItemNavegacion[];
+  colapsado: boolean;
+  onNavegar: () => void;
+}) {
   return (
     <ul className="flex flex-col gap-1">
-      {items.map((item) => (
-        <li key={item.to}>
+      {items.map(({ to, etiqueta, icono: Icono }) => (
+        <li key={to}>
           <NavLink
-            to={item.to}
+            to={to}
             onClick={onNavegar}
+            title={colapsado ? etiqueta : undefined}
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 items-center rounded-md px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'flex min-h-11 items-center gap-3 rounded-md px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                colapsado && 'lg:justify-center lg:px-0',
                 isActive
                   ? 'border-s-4 border-primary bg-surface-alt font-semibold text-text'
                   : 'text-text hover:bg-surface-alt',
               )
             }
           >
-            {item.etiqueta}
+            <Icono aria-hidden="true" className="size-5 shrink-0" />
+            <span className={cn('truncate', colapsado && 'lg:sr-only')}>{etiqueta}</span>
           </NavLink>
         </li>
       ))}
@@ -43,48 +60,124 @@ function Enlaces({ items, onNavegar }: { items: ItemNavegacion[]; onNavegar?: ()
   );
 }
 
-/** Personal autenticado: sidebar en lg+, menú desplegable en móvil (reglas/07). */
-export function AppShell({ navegacion, extra }: AppShellProps) {
-  const [menuAbierto, setMenuAbierto] = useState(false);
+/**
+ * Panel autenticado (reglas/07): barra superior fija; menú lateral y contenido con scroll propio.
+ * Escritorio (lg+): menú colapsable a íconos. Pantallas menores: panel deslizable, siempre expandido.
+ */
+export function AppShell({ navegacion, titulo, rol, extra }: AppShellProps) {
+  const [abierto, setAbierto] = useState(false);
+  const [colapsado, setColapsado] = useState(
+    () => localStorage.getItem(CLAVE_COLAPSADO) !== 'false',
+  );
   const menuId = useId();
 
+  useEffect(() => {
+    localStorage.setItem(CLAVE_COLAPSADO, String(colapsado));
+  }, [colapsado]);
+
+  useEffect(() => {
+    if (!abierto) return;
+    const alPulsar = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false);
+    document.addEventListener('keydown', alPulsar);
+    return () => document.removeEventListener('keydown', alPulsar);
+  }, [abierto]);
+
+  const cerrar = () => setAbierto(false);
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface">
-        <div className="flex items-center justify-between gap-2 px-4 py-2">
-          <div className="flex items-center gap-2">
+    <div className="flex h-dvh overflow-hidden">
+      {abierto && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-30 bg-black/20 backdrop-blur-sm lg:hidden"
+          onClick={cerrar}
+        />
+      )}
+
+      <aside
+        id={menuId}
+        className={cn(
+          'fixed inset-y-0 start-0 z-40 flex w-64 shrink-0 flex-col border-e border-border bg-surface transition-[translate,width] duration-300 lg:static lg:translate-x-0',
+          abierto ? 'translate-x-0' : 'max-lg:invisible -translate-x-full',
+          colapsado ? 'lg:w-20' : 'lg:w-64',
+        )}
+      >
+        <div
+          className={cn(
+            'flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-4',
+            colapsado && 'lg:justify-center lg:px-2',
+          )}
+        >
+          <Marca colapsada={colapsado} />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="lg:hidden"
+            aria-label={MESSAGES.cerrarMenu}
+            onClick={cerrar}
+          >
+            <X aria-hidden="true" className="size-5" />
+          </Button>
+        </div>
+
+        <nav aria-label="Secciones" className="flex-1 overflow-y-auto p-2">
+          <Enlaces items={navegacion} colapsado={colapsado} onNavegar={cerrar} />
+        </nav>
+
+        {rol && (
+          <p
+            className={cn(
+              'shrink-0 border-t border-border p-3 text-xs text-text-muted',
+              colapsado && 'lg:truncate lg:text-center',
+            )}
+            title={colapsado ? `${MESSAGES.conectadoComo} ${rol}` : undefined}
+          >
+            <span className={cn(colapsado && 'lg:sr-only')}>{MESSAGES.conectadoComo} </span>
+            <span className="font-semibold text-text uppercase">{rol}</span>
+          </p>
+        )}
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-4">
+          <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
               size="sm"
               className="lg:hidden"
-              aria-expanded={menuAbierto}
+              aria-expanded={abierto}
               aria-controls={menuId}
-              aria-label={menuAbierto ? MESSAGES.cerrarMenu : MESSAGES.abrirMenu}
-              onClick={() => setMenuAbierto((v) => !v)}
+              aria-label={MESSAGES.abrirMenu}
+              onClick={() => setAbierto(true)}
             >
-              <span aria-hidden="true">{menuAbierto ? '✕' : '☰'}</span>
+              <Menu aria-hidden="true" className="size-5" />
             </Button>
-            <Marca />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="max-lg:hidden"
+              aria-expanded={!colapsado}
+              aria-controls={menuId}
+              aria-label={colapsado ? MESSAGES.expandirMenu : MESSAGES.colapsarMenu}
+              title={colapsado ? MESSAGES.expandirMenu : MESSAGES.colapsarMenu}
+              onClick={() => setColapsado((v) => !v)}
+            >
+              {colapsado ? (
+                <ChevronsRight aria-hidden="true" className="size-5" />
+              ) : (
+                <ChevronsLeft aria-hidden="true" className="size-5" />
+              )}
+            </Button>
+            {titulo && (
+              <p className="hidden truncate font-medium text-text-muted sm:block">{titulo}</p>
+            )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {extra}
             <ThemeToggle />
           </div>
-        </div>
-        {menuAbierto && (
-          <nav id={menuId} aria-label="Secciones" className="border-t border-border p-2 lg:hidden">
-            <Enlaces items={navegacion} onNavegar={() => setMenuAbierto(false)} />
-          </nav>
-        )}
-      </header>
-      <div className="flex flex-1">
-        <nav
-          aria-label="Secciones"
-          className="hidden w-64 shrink-0 border-e border-border bg-surface p-3 lg:block"
-        >
-          <Enlaces items={navegacion} />
-        </nav>
-        <main className="min-w-0 flex-1 px-4 py-6 lg:px-8">
+        </header>
+        <main className="relative min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 lg:px-8">
           <Outlet />
         </main>
       </div>

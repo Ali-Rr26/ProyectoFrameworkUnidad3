@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
-import { PageHeader } from '../components/layout/PageHeader';
+import { Link, useNavigate } from 'react-router';
+import { AuthCard } from '../components/layout/AuthCard';
 import { Button, FormError, Input } from '../components/ui';
 import { MESSAGES } from '../constants/messages.constants';
 import { ROUTES } from '../constants/routes.constants';
@@ -38,8 +38,19 @@ export default function RegistroPage() {
   });
 
   return (
-    <div className="mx-auto max-w-md">
-      <PageHeader titulo={MESSAGES.registrarse} />
+    <AuthCard
+      titulo={MESSAGES.registrarse}
+      subtitulo="Regístrese para pedir y reservar en las cafeterías."
+      className="md:max-w-lg"
+      pie={
+        <>
+          ¿Ya tiene cuenta?{' '}
+          <Link to={ROUTES.login} className="font-semibold text-link underline">
+            {MESSAGES.ingresar}
+          </Link>
+        </>
+      }
+    >
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         <FormError mensaje={errorGeneral} />
         <Input
@@ -78,10 +89,10 @@ export default function RegistroPage() {
             {...register('password_confirmation')}
           />
         </div>
-        <Button type="submit" disabled={!isValid} cargando={isSubmitting}>
+        <Button type="submit" className="w-full" disabled={!isValid} cargando={isSubmitting}>
           {MESSAGES.registrarse}
         </Button>
       </form>
-    </div>
+    </AuthCard>
   );
 }

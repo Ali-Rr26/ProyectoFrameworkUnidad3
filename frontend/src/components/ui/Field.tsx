@@ -5,14 +5,16 @@ interface FieldProps {
   label: string;
   error?: string;
   ayuda?: string;
+  /** Etiqueta solo para lectores de pantalla (p. ej. campos dentro de una tabla). */
+  etiquetaOculta?: boolean;
   children: ReactNode;
 }
 
 /** Etiqueta, ayuda y error comunes a Input y Select (no se exporta fuera de ui/). */
-export function Field({ id, label, error, ayuda, children }: FieldProps) {
+export function Field({ id, label, error, ayuda, etiquetaOculta = false, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-text">
+      <label htmlFor={id} className={etiquetaOculta ? 'sr-only' : 'text-sm font-medium text-text'}>
         {label}
       </label>
       {children}
