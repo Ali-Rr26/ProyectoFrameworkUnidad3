@@ -27,6 +27,6 @@ class RestablecerContrasena extends ResetPassword implements ShouldQueue
             ->action('Restablecer contraseña', $url)
             ->line("Este enlace vence en {$minutos} minutos.")
             ->line('Si usted no lo solicitó, ignore este correo.')
-            ->salutation('Plataforma Cafeterías');
+            ->salutation('Café Exprés');
     }
 }

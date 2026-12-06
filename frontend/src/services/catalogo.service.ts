@@ -55,3 +55,11 @@ export const eliminarMesa = (uuid: string) => enviar<null>('delete', `/app/mesas
 export const listarDirecciones = () => obtenerDatos<Direccion[]>('/cliente/direcciones');
 export const crearDireccion = (datos: Omit<Direccion, 'uuid'>) =>
   enviar<Direccion>('post', '/cliente/direcciones', datos);
+
+export function subirImagenProducto(uuid: string, archivo: File) {
+  const datos = new FormData();
+  datos.append('imagen', archivo);
+  return enviar<Producto>('post', `/app/productos/${uuid}/imagen`, datos);
+}
+export const eliminarImagenProducto = (uuid: string) =>
+  enviar<Producto>('delete', `/app/productos/${uuid}/imagen`);

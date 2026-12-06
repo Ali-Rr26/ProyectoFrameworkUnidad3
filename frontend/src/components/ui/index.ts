@@ -23,3 +23,4 @@ export { HistorialTimeline } from './HistorialTimeline';
 export { FormError } from './FormError';
 export { Checkbox } from './Checkbox';
 export { FormModal } from './FormModal';
+export { FileInput } from './FileInput';

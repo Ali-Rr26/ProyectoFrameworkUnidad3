@@ -17,9 +17,10 @@ function Stock({ producto }: { producto: Producto }) {
     },
   );
   return (
-    <div className="flex items-end gap-2">
+    <div className="flex items-center gap-2">
       <Input
         label={`Stock de ${producto.nombre}`}
+        etiquetaOculta
         type="number"
         min={0}
         className="w-24"

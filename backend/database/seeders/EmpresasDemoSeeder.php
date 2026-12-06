@@ -22,20 +22,27 @@ class EmpresasDemoSeeder extends Seeder
         ['nombre' => 'La Esquina del Té', 'slug' => 'esquina-del-te', 'ruc' => '0990000002001', 'telefono' => '042000002', 'direccion' => 'Calle 5 y Av. 9, La Libertad'],
     ];
 
+    /** Nombres ficticios del personal por empresa: administrador, supervisor, operador y repartidor. */
+    private const PERSONAL = [
+        'cafe-aroma' => ['Carla Vera', 'Diego Salazar', 'Marta León', 'Jorge Pincay'],
+        'esquina-del-te' => ['Rosa Mendoza', 'Pablo Quimí', 'Elena Rivas', 'Andrés Tomalá'],
+    ];
+
     public function run(EmpresaService $empresas): void
     {
         $password = (string) config('plataforma.demo_password');
 
         foreach (self::EMPRESAS as $datos) {
+            [$admin, $supervisor, $operador, $repartidor] = self::PERSONAL[$datos['slug']];
             $empresa = Empresa::query()->where('slug', $datos['slug'])->first()
                 ?? $empresas->crear([...$datos, 'email' => "contacto@{$datos['slug']}.test"], [
-                    'nombre' => "Administración {$datos['nombre']}",
+                    'nombre' => $admin,
                     'email' => "admin@{$datos['slug']}.test",
                     'password' => $password,
                 ], null);
 
-            foreach ([Rol::Supervisor, Rol::Operador, Rol::Repartidor] as $rol) {
-                $this->usuario("{$rol->value}@{$datos['slug']}.test", "{$rol->nombre()} {$datos['nombre']}", $rol, $password, $empresa);
+            foreach ([[Rol::Supervisor, $supervisor], [Rol::Operador, $operador], [Rol::Repartidor, $repartidor]] as [$rol, $nombre]) {
+                $this->usuario("{$rol->value}@{$datos['slug']}.test", $nombre, $rol, $password, $empresa);
             }
 
             $this->entregaADomicilio($empresa);

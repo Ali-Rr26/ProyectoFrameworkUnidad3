@@ -1,4 +1,4 @@
-# PROJECT MAP — Plataforma Cafeterías
+# PROJECT MAP — Café Exprés
 
 > Mapa arquitectónico del repositorio. Leer **este archivo antes de explorar código**.
 > Plataforma multiempresa de pedidos y reservas para cafeterías-restaurantes.
@@ -143,6 +143,7 @@ Comandos: `npm run dev | build | test | lint | typecheck | format | format:check
 | `components/ui/QueryState` | Cargando / error / vacío / contenido para toda vista con datos. |
 | `services/*.service.ts` | `http.ts` (datos, páginas, `Idempotency-Key`), `auth`, `catalogo`, `pedidos`, `reservas`, `administracion`, `plataforma`. |
 | `pages/` · `pages/app/` · `pages/plataforma/` | Público y cliente · panel de la empresa · Superadmin. |
+| `pages/app/ConfiguracionPage` · `features/horario/components/CierresEspeciales` · `features/catalogo/components/ImagenProducto` | Parámetros y zonas de envío · cierres especiales (en Horario) · imagen del producto (`components/ui/FileInput`). |
 | `features/empresas/` | Listado y detalle público de cafeterías; `EstadoApertura` (Abierto/Cerrado). |
 | `services/api.ts` | Cliente Axios único: `baseURL` `${VITE_API_URL}/api`, `withCredentials`, `withXSRFToken`, timeout 15 s. |
 | `services/health.service.ts` | `getHealth()` → `GET /api/health`. |

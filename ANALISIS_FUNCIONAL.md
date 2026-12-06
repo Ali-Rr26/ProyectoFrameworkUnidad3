@@ -1,4 +1,4 @@
-# ANÁLISIS FUNCIONAL — Plataforma Cafeterías al cierre de la Fase 4
+# ANÁLISIS FUNCIONAL — Café Exprés al cierre de la Fase 4
 
 > Informe de brecha: qué le falta al sistema para operar **varias cafeterías reales**
 > (pedidos, pagos y reservas aislados por empresa), según la especificación.

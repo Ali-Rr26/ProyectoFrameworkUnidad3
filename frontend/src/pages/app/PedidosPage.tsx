@@ -32,7 +32,7 @@ function Columna({
   return (
     <section
       aria-labelledby={`col-${estado}`}
-      className="flex w-full flex-col gap-3 rounded-lg bg-surface-alt p-3 md:w-72 md:shrink-0"
+      className="flex min-w-0 flex-col gap-3 rounded-lg bg-surface-alt p-3"
     >
       <h2 id={`col-${estado}`} className="flex items-center justify-between font-semibold">
         {titulo}
@@ -104,7 +104,7 @@ export default function PedidosPage() {
           onChange={(e) => setCodigo(e.target.value.trim())}
         />
       </div>
-      <div className="flex flex-col gap-4 md:flex-row md:overflow-x-auto md:pb-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {COLUMNAS.map((c) => (
           <Columna key={c.estado} {...c} tipo={tipo || undefined} codigo={codigo || undefined} />
         ))}

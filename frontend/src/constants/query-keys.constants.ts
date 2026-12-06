@@ -22,6 +22,7 @@ export const QUERY_KEYS = {
   mesas: ['app', 'mesas'],
   usuarios: ['app', 'usuarios'],
   horario: ['app', 'horario'],
+  configuracion: ['app', 'configuracion'],
   reportes: ['app', 'reportes'],
   auditoria: ['auditoria'],
   plataforma: ['plataforma'],

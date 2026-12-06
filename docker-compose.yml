@@ -1,4 +1,4 @@
-# Plataforma Cafeterías — entorno local
+# Café Exprés — entorno local
 #
 #   Todo:                       docker compose up -d
 #   Solo backend (+ db):        docker compose up -d backend

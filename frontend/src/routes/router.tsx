@@ -47,6 +47,7 @@ const PANEL: Record<string, Cargador> = {
   [ROUTES.app.mesas]: () => import('../pages/app/MesasPage'),
   [ROUTES.app.usuarios]: () => import('../pages/app/UsuariosPage'),
   [ROUTES.app.horario]: () => import('../pages/app/HorarioPage'),
+  [ROUTES.app.configuracion]: () => import('../pages/app/ConfiguracionPage'),
   [ROUTES.app.reportes]: () => import('../pages/app/ReportesPage'),
   [ROUTES.app.auditoria]: () => import('../pages/app/AuditoriaPage'),
   [ROUTES.plataforma.empresas]: () => import('../pages/plataforma/EmpresasPage'),

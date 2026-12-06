@@ -1,4 +1,4 @@
-# Reglas del proyecto — Plataforma Cafeterías
+# Reglas del proyecto — Café Exprés
 
 Reglas obligatorias para toda persona o agente que escriba código, configuración o
 documentación en este repositorio. **Prevalecen sobre cualquier otra convención.**

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button, Checkbox, FormError, Input, QueryState } from '../../components/ui';
 import { QUERY_KEYS } from '../../constants/query-keys.constants';
+import { CierresEspeciales } from '../../features/horario/components/CierresEspeciales';
 import { useHorario } from '../../features/horario/hooks/useHorario';
 import type { DiaHorario } from '../../features/horario/types';
 import { useMutacion } from '../../hooks/useMutacion';
@@ -78,7 +79,10 @@ export default function HorarioPage() {
   return (
     <>
       <PageHeader titulo="Horario de atención" />
-      <QueryState consulta={consulta}>{(dias) => <Editor inicial={dias} />}</QueryState>
+      <div className="flex flex-col gap-10">
+        <QueryState consulta={consulta}>{(dias) => <Editor inicial={dias} />}</QueryState>
+        <CierresEspeciales />
+      </div>
     </>
   );
 }

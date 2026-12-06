@@ -8,14 +8,23 @@ export interface InputProps extends ComponentProps<'input'> {
   label: string;
   error?: string;
   ayuda?: string;
+  etiquetaOculta?: boolean;
 }
 
-export function Input({ label, error, ayuda, id, className, ...props }: InputProps) {
+export function Input({
+  label,
+  error,
+  ayuda,
+  etiquetaOculta,
+  id,
+  className,
+  ...props
+}: InputProps) {
   const generado = useId();
   const campo = id ?? generado;
 
   return (
-    <Field id={campo} label={label} error={error} ayuda={ayuda}>
+    <Field id={campo} label={label} error={error} ayuda={ayuda} etiquetaOculta={etiquetaOculta}>
       <input
         id={campo}
         aria-invalid={error ? true : undefined}
