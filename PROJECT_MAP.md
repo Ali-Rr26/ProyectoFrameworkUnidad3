@@ -1,4 +1,4 @@
-# PROJECT MAP — Plataforma Cafeterías
+# PROJECT MAP — Café Exprés
 
 > Mapa arquitectónico del repositorio. Leer **este archivo antes de explorar código**.
 > Plataforma multiempresa de pedidos y reservas para cafeterías-restaurantes.

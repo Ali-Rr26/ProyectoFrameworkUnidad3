@@ -1,4 +1,4 @@
-# Plataforma Cafeterías
+# Café Exprés
 
 Plataforma multiempresa de pedidos y reservas para cafeterías-restaurantes.
 

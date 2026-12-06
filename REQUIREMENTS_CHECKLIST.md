@@ -1,4 +1,4 @@
-# REQUIREMENTS CHECKLIST — Plataforma Cafeterías
+# REQUIREMENTS CHECKLIST — Café Exprés
 
 > **Fuente de verdad del progreso.** Leer al inicio de cada sesión; marcar `- [x]`
 > solo lo **verificado** (prueba, comando o navegador) y actualizar «Estado general».
