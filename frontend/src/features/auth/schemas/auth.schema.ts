@@ -13,7 +13,10 @@ export const registroSchema = z
     nombre: z.string().trim().min(2, 'Ingrese su nombre.').max(120),
     email: z.email('Ingrese un correo válido.'),
     telefono: z.string().trim().max(20).optional(),
-    password: z.string().min(8, 'Mínimo 8 caracteres.'),
+    password: z
+      .string()
+      .min(8, 'Mínimo 8 caracteres.')
+      .regex(/\p{L}/u, 'Debe incluir al menos una letra.'),
     password_confirmation: z.string(),
   })
   .refine((d) => d.password === d.password_confirmation, {

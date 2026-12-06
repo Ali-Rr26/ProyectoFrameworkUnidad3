@@ -32,6 +32,9 @@ class User extends Authenticatable
     /** El rol se usa en cada autorización: se carga siempre junto al usuario. */
     protected $with = ['role'];
 
+    /** Igual que el default de la columna: sin esto, el modelo recién creado devuelve `activo: null`. */
+    protected $attributes = ['is_active' => true];
+
     /** @var list<string>|null Permisos cacheados durante la petición (spec §4.9.6). */
     private ?array $permisosCache = null;
 
