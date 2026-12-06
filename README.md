@@ -73,6 +73,20 @@ Crear pedidos y pagar con tarjeta exige la cabecera `Idempotency-Key` (UUID). Lo
 pendientes sin pago se cancelan solos tras 30 minutos (`minutos_sin_pago`) y al cierre,
 mediante el servicio `scheduler`.
 
+### Qué ve cada rol (http://localhost:5173)
+
+El menú se arma con los permisos que devuelve `GET /api/auth/me`; la seguridad real está en la API.
+
+| Rol | Al ingresar | Menú |
+|---|---|---|
+| Visitante | Cafeterías | Catálogo, Ingresar, Crear cuenta (puede llenar el carrito; confirmar exige sesión) |
+| Cliente | Cafeterías | Carrito, Mis pedidos (pago, seguimiento, PDF), Mis reservas, Reservar mesa |
+| Repartidor | Pedidos | Solo los pedidos a domicilio asignados: Enviar / Entregado |
+| Operador | Pedidos | Tablero de pedidos, Pagos por verificar, Reservas del día (check-in) |
+| Supervisor | Pedidos | Lo del Operador + Excepciones, Disponibilidad, Resumen del día, Auditoría de operaciones |
+| Administrador | Pedidos | Todo lo anterior + Catálogo (con imágenes), Mesas, Personal, Horario y cierres, Configuración y zonas de envío, Reportes con CSV, Auditoría completa |
+| Superadmin | Empresas | Empresas (alta, suspender), Métricas globales con CSV, Auditoría global |
+
 ## Servicios
 
 | Servicio | Función |
@@ -120,7 +134,19 @@ docker compose exec frontend npm test
 docker compose exec frontend npm run lint
 docker compose exec frontend npm run typecheck
 docker compose exec frontend npm run format:check
+
+# Dependencias sin vulnerabilidades conocidas
+docker compose exec backend composer audit
+docker compose exec frontend npm audit --audit-level=high
 ```
+
+Rendimiento: `Model::preventLazyLoading()` fuera de producción convierte cualquier N+1 en
+error. Las consultas principales (tablero de pedidos, pagos en revisión, reservas del día,
+mis pedidos, reportes y auditoría) se revisaron con `EXPLAIN ANALYZE` y usan índices
+compuestos que empiezan por `empresa_id` (o `user_id` para el cliente).
+
+Accesibilidad: en Chrome, DevTools → Lighthouse → «Accessibility» sobre `/`, `/ingresar` y
+`/cafeterias/cafe-aroma`, en tema claro y oscuro (objetivo ≥ 90).
 
 ## Notas de versiones
 

@@ -14,6 +14,7 @@ import {
   Textarea,
 } from '../../components/ui';
 import { QUERY_KEYS } from '../../constants/query-keys.constants';
+import { ImagenProducto } from '../../features/catalogo/components/ImagenProducto';
 import { useCategorias, useProductos } from '../../features/catalogo/hooks/useCatalogo';
 import {
   categoriaSchema,
@@ -152,6 +153,7 @@ function Productos() {
   const categorias = useCategorias();
   const modal = useFormularioModal<ProductoForm, Producto>(productoSchema, PRODUCTO_VACIO);
   const [borrando, setBorrando] = useState<Producto | null>(null);
+  const [imagen, setImagen] = useState<Producto | null>(null);
   const { register, handleSubmit, formState } = modal.form;
   const guardar = useMutacion(
     (d: ProductoForm) =>
@@ -229,6 +231,9 @@ function Productos() {
                       >
                         Editar
                       </Button>
+                      <Button size="sm" variant="secondary" onClick={() => setImagen(f)}>
+                        Imagen
+                      </Button>
                       <Button size="sm" variant="danger" onClick={() => setBorrando(f)}>
                         Eliminar
                       </Button>
@@ -301,6 +306,11 @@ function Productos() {
       >
         <p>¿Eliminar «{borrando?.nombre}»?</p>
       </ConfirmModal>
+      <ImagenProducto
+        key={imagen?.uuid ?? 'ninguna'}
+        producto={imagen}
+        onCerrar={() => setImagen(null)}
+      />
     </section>
   );
 }

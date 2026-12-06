@@ -168,16 +168,16 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 > Cierre del sistema (§12 criterios de aceptación).
 
 - [x] Reportes por empresa con CSV; globales para Superadmin (`/api/app/reportes/*`, `/api/app/auditoria`, `/api/plataforma/reportes/empresas`, `/api/plataforma/auditoria`; `tests/Feature/Reportes/ReporteTest.php`)
-- [ ] Sin N+1, índices revisados con `EXPLAIN ANALYZE`
-- [ ] `composer audit` y `npm audit` sin vulnerabilidades altas; Lighthouse ≥ 90 en accesibilidad (`composer audit` limpio; `npm audit` y Lighthouse pendientes del frontend)
-- [ ] README con usuarios de prueba por rol y empresa y tarjetas de la pasarela simulada
+- [x] Sin N+1 (`preventLazyLoading`), índices revisados con `EXPLAIN ANALYZE` (nuevo índice `reservas(empresa_id, inicio)`)
+- [ ] `composer audit` y `npm audit` sin vulnerabilidades altas; Lighthouse ≥ 90 en accesibilidad (`composer audit` y `npm audit` limpios; Lighthouse: medir en Chrome según README)
+- [x] README con usuarios de prueba por rol y empresa, qué ve cada rol y tarjetas de la pasarela simulada
 - [ ] Instalación limpia desde cero siguiendo solo el README
 
 ## Opcionales
 
 - [ ] Pedido anticipado con reserva
-- [ ] Comprobante PDF del pedido
+- [x] Comprobante PDF del pedido (Fase 4b.3)
 - [ ] Notificaciones dentro de la app
 - [ ] Recordatorio de reserva por correo
-- [ ] Row-Level Security en PostgreSQL
+- [x] Row-Level Security en PostgreSQL (Fase 4b.4)
 - [ ] CI con GitHub Actions

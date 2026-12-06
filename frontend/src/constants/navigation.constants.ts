@@ -77,6 +77,12 @@ export const MENU_PERSONAL: ItemMenu[] = [
     ambito: 'empresa',
   },
   {
+    to: ROUTES.app.configuracion,
+    etiqueta: 'Configuración',
+    permisos: [PERMISOS.configuracionGestionar],
+    ambito: 'empresa',
+  },
+  {
     to: ROUTES.app.reportes,
     etiqueta: 'Reportes',
     permisos: [PERMISOS.reportesCompletos],

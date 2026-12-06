@@ -28,6 +28,7 @@ export const ROUTES = {
     mesas: '/app/mesas',
     usuarios: '/app/usuarios',
     horario: '/app/horario',
+    configuracion: '/app/configuracion',
     reportes: '/app/reportes',
     auditoria: '/app/auditoria',
   },

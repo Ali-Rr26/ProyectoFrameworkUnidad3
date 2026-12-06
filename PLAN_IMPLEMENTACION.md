@@ -181,9 +181,9 @@ El menú se arma con los permisos del usuario (no con el nombre del rol): `const
 ### Fase 8 — Reportes, calidad y documentación
 
 1. ✅ Reportes por empresa (ventas por día, más vendidos, ocupación, inasistencias) con CSV; globales para Superadmin. Auditoría: Supervisor ve operaciones (`AuditoriaQuery::OPERACIONES`), Administrador toda la de su empresa, Superadmin la global.
-2. N+1 (`Model::preventLazyLoading()`), índices, `EXPLAIN ANALYZE` de consultas principales.
+2. ✅ N+1 (`Model::preventLazyLoading()`), índices, `EXPLAIN ANALYZE` de consultas principales: se agregó `reservas(empresa_id, inicio)` para las reservas por fecha.
 3. `composer audit`, `npm audit`, Lighthouse (accesibilidad ≥ 90 en ambos temas).
-4. README: requisitos, primera instalación, comandos Docker, usuarios de prueba por rol y empresa, tarjetas de prueba de la pasarela, Mailpit, pruebas.
+4. ✅ README: requisitos, primera instalación, comandos Docker, usuarios de prueba por rol y empresa, tarjetas de prueba de la pasarela, Mailpit, pruebas.
 5. Prueba de instalación limpia desde cero siguiendo solo el README.
 
 ### Opcionales (después de la Fase 8)
