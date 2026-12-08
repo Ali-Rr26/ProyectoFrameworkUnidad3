@@ -60,7 +60,7 @@ describe('menú según permisos', () => {
       'Métricas globales',
       'Auditoría global',
     ]);
-    expect(inicioPara(superadmin, MENU_PERSONAL)).toBe(ROUTES.plataforma.empresas);
+    expect(inicioPara(superadmin, MENU_PERSONAL)).toBe(ROUTES.plataforma.metricas);
   });
 
   it('Cliente (sin empresa): carrito, pedidos y reservas; inicio en el listado', () => {

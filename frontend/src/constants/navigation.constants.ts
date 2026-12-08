@@ -162,6 +162,13 @@ export const MENU_PERSONAL: ItemMenu[] = [
   },
 ];
 
+/** Pantallas de resumen por orden de preferencia para el inicio del personal. */
+export const INICIO_PREFERIDO: string[] = [
+  ROUTES.plataforma.metricas,
+  ROUTES.app.hoy,
+  ROUTES.app.pedidos,
+];
+
 /** Menú del cliente en la barra pública. */
 export const MENU_CLIENTE: ItemMenu[] = [
   {

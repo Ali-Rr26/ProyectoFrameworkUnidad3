@@ -1,3 +1,4 @@
+import { INICIO_PREFERIDO } from '../constants/navigation.constants';
 import type { ItemMenu } from '../constants/navigation.constants';
 import { ROUTES } from '../constants/routes.constants';
 import type { Perfil } from '../features/auth/types';
@@ -12,8 +13,14 @@ export function menuPara(usuario: Perfil | null, items: ItemMenu[]): ItemMenu[] 
   );
 }
 
-/** Pantalla inicial según el rol: personal → primer ítem de su menú; cliente → inicio. */
+/**
+ * Pantalla inicial: cliente → inicio; personal → el primer resumen al que tenga acceso
+ * (Métricas globales, Resumen del día, Pedidos) o, si no, el primer ítem de su menú.
+ */
 export function inicioPara(usuario: Perfil, menuPersonal: ItemMenu[]): string {
   if (usuario.rol?.slug === 'cliente') return ROUTES.inicio;
-  return menuPara(usuario, menuPersonal)[0]?.to ?? ROUTES.inicio;
+  const menu = menuPara(usuario, menuPersonal);
+  return (
+    INICIO_PREFERIDO.find((ruta) => menu.some((i) => i.to === ruta)) ?? menu[0]?.to ?? ROUTES.inicio
+  );
 }

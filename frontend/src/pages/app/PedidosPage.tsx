@@ -3,9 +3,12 @@ import { Link } from 'react-router';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Badge, EstadoBadge, Input, QueryState, Select } from '../../components/ui';
 import { ROUTES } from '../../constants/routes.constants';
+import { PERMISOS } from '../../constants/permisos.constants';
 import { AccionesPedido } from '../../features/pedidos/components/AccionesPedido';
+import { EntregasRepartidor } from '../../features/pedidos/components/EntregasRepartidor';
 import { usePedidos } from '../../features/pedidos/hooks/usePedidos';
 import type { EstadoPedido } from '../../features/pedidos/types';
+import { useCan } from '../../hooks/useCan';
 import { formatearHora, formatearMoneda } from '../../utils/formato';
 
 const COLUMNAS: { estado: EstadoPedido; titulo: string }[] = [
@@ -79,10 +82,20 @@ function Columna({
   );
 }
 
-/** Tablero por columnas de estado; se refresca solo (20 s). El repartidor ve solo los suyos. */
+/** Tablero por columnas de estado; se refresca solo (20 s). El repartidor ve su tabla de entregas. */
 export default function PedidosPage() {
+  const verTodos = useCan(PERMISOS.pedidosVerTodos);
   const [tipo, setTipo] = useState('');
   const [codigo, setCodigo] = useState('');
+
+  if (!verTodos) {
+    return (
+      <>
+        <PageHeader titulo="Mis entregas" />
+        <EntregasRepartidor />
+      </>
+    );
+  }
 
   return (
     <>
