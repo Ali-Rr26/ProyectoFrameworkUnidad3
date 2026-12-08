@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Sun,
+  UserCog,
   TriangleAlert,
   Users,
 } from 'lucide-react';
@@ -136,6 +137,13 @@ export const MENU_PERSONAL: ItemMenu[] = [
     etiqueta: 'Empresas',
     icono: Building2,
     permisos: [PERMISOS.empresasGestionar],
+    ambito: 'plataforma',
+  },
+  {
+    to: ROUTES.plataforma.usuarios,
+    etiqueta: 'Usuarios',
+    icono: UserCog,
+    permisos: [PERMISOS.usuariosGestionar],
     ambito: 'plataforma',
   },
   {

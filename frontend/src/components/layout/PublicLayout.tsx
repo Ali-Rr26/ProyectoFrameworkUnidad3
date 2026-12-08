@@ -1,9 +1,13 @@
+import { Store } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { MENU_CLIENTE, MENU_PERSONAL } from '../../constants/navigation.constants';
+import { ROUTES } from '../../constants/routes.constants';
 import { useAuth } from '../../hooks/useAuth';
 import { useCarrito } from '../../hooks/useCarrito';
 import { cn } from '../../utils/cn';
 import { menuPara } from '../../utils/menu';
+import { AppShell } from './AppShell';
+import type { ItemNavegacion } from './AppShell';
 import { Marca } from './Marca';
 import { ThemeToggle } from './ThemeToggle';
 import { UsuarioMenu } from './UsuarioMenu';
@@ -16,18 +20,28 @@ const enlace = ({ isActive }: { isActive: boolean }) =>
       : 'text-text hover:bg-surface-alt',
   );
 
-/** Visitantes y clientes: el menú se arma con los permisos del usuario. */
+const INICIO: ItemNavegacion = { to: ROUTES.inicio, etiqueta: 'Cafeterías', icono: Store };
+
+/**
+ * Cliente con sesión: mismo panel con menú lateral que el personal (AppShell).
+ * Visitantes y personal (acceso a su panel): barra superior.
+ */
 export function PublicLayout() {
   const { usuario } = useAuth();
   const { cantidadTotal } = useCarrito();
-  // Clientes: carrito, pedidos y reservas. Personal: acceso a su panel (primer ítem permitido).
-  // Visitante con productos en el carrito: también ve el carrito (el checkout pide sesión).
-  const cliente = usuario
-    ? menuPara(usuario, MENU_CLIENTE)
-    : cantidadTotal > 0
-      ? MENU_CLIENTE.slice(0, 1)
-      : [];
+  const cliente = usuario ? menuPara(usuario, MENU_CLIENTE) : [];
   const panel = menuPara(usuario, MENU_PERSONAL)[0];
+
+  if (usuario && cliente.length > 0 && !panel) {
+    const navegacion = [
+      INICIO,
+      ...cliente.map((i) => (i.to === ROUTES.carrito ? { ...i, insignia: cantidadTotal } : i)),
+    ];
+    return <AppShell navegacion={navegacion} rol={usuario.rol?.nombre} extra={<UsuarioMenu />} />;
+  }
+
+  // Visitante con productos en el carrito: también ve el carrito (el checkout pide sesión).
+  const visibles = usuario ? cliente : cantidadTotal > 0 ? MENU_CLIENTE.slice(0, 1) : [];
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -38,10 +52,10 @@ export function PublicLayout() {
         >
           <Marca />
           <div className="flex flex-wrap items-center gap-1">
-            {cliente.map((i) => (
+            {visibles.map((i) => (
               <NavLink key={i.to} to={i.to} className={enlace}>
                 {i.etiqueta}
-                {i.etiqueta === 'Carrito' && cantidadTotal > 0 && (
+                {i.to === ROUTES.carrito && cantidadTotal > 0 && (
                   <span className="ms-1 tabular-nums">({cantidadTotal})</span>
                 )}
               </NavLink>

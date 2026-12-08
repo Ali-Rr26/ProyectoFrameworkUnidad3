@@ -34,6 +34,7 @@ export const ROUTES = {
   },
   plataforma: {
     empresas: '/plataforma/empresas',
+    usuarios: '/plataforma/usuarios',
     metricas: '/plataforma/metricas',
     auditoria: '/plataforma/auditoria',
   },

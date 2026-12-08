@@ -26,4 +26,5 @@ export const QUERY_KEYS = {
   reportes: ['app', 'reportes'],
   auditoria: ['auditoria'],
   plataforma: ['plataforma'],
+  plataformaUsuarios: ['plataforma', 'usuarios'],
 } as const;

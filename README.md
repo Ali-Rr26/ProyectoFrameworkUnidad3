@@ -80,12 +80,12 @@ El menú se arma con los permisos que devuelve `GET /api/auth/me`; la seguridad 
 | Rol | Al ingresar | Menú |
 |---|---|---|
 | Visitante | Cafeterías | Catálogo, Ingresar, Crear cuenta (puede llenar el carrito; confirmar exige sesión) |
-| Cliente | Cafeterías | Carrito, Mis pedidos (pago, seguimiento, PDF), Mis reservas, Reservar mesa |
+| Cliente | Cafeterías | Menú lateral: Cafeterías, Carrito, Mis pedidos (pago, seguimiento, PDF), Mis reservas, Reservar mesa |
 | Repartidor | Pedidos | Solo los pedidos a domicilio asignados: Enviar / Entregado |
 | Operador | Pedidos | Tablero de pedidos, Pagos por verificar, Reservas del día (check-in) |
 | Supervisor | Pedidos | Lo del Operador + Excepciones, Disponibilidad, Resumen del día, Auditoría de operaciones |
 | Administrador | Pedidos | Todo lo anterior + Catálogo (con imágenes), Mesas, Personal, Horario y cierres, Configuración y zonas de envío, Reportes con CSV, Auditoría completa |
-| Superadmin | Empresas | Empresas (alta, suspender), Métricas globales con CSV, Auditoría global |
+| Superadmin | Empresas | Empresas (alta, suspender), Usuarios (alta con rol y empresa, activar/desactivar), Métricas globales con CSV, Auditoría global |
 
 ## Servicios
 

@@ -9,7 +9,10 @@ import { Button } from '../ui';
 import { Marca } from './Marca';
 import { ThemeToggle } from './ThemeToggle';
 
-export type ItemNavegacion = Pick<ItemMenu, 'to' | 'etiqueta' | 'icono'>;
+export type ItemNavegacion = Pick<ItemMenu, 'to' | 'etiqueta' | 'icono'> & {
+  /** Contador junto al ítem (p. ej. productos en el carrito). */
+  insignia?: number;
+};
 
 interface AppShellProps {
   navegacion: ItemNavegacion[];
@@ -35,15 +38,16 @@ function Enlaces({
 }) {
   return (
     <ul className="flex flex-col gap-1">
-      {items.map(({ to, etiqueta, icono: Icono }) => (
+      {items.map(({ to, etiqueta, icono: Icono, insignia }) => (
         <li key={to}>
           <NavLink
             to={to}
+            end={to === '/'}
             onClick={onNavegar}
             title={colapsado ? etiqueta : undefined}
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 items-center gap-3 rounded-md px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'relative flex min-h-11 items-center gap-3 rounded-md px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 colapsado && 'lg:justify-center lg:px-0',
                 isActive
                   ? 'border-s-4 border-primary bg-surface-alt font-semibold text-text'
@@ -53,6 +57,16 @@ function Enlaces({
           >
             <Icono aria-hidden="true" className="size-5 shrink-0" />
             <span className={cn('truncate', colapsado && 'lg:sr-only')}>{etiqueta}</span>
+            {!!insignia && (
+              <span
+                className={cn(
+                  'ms-auto min-w-6 rounded-full border border-primary bg-surface px-1.5 text-center text-xs font-semibold tabular-nums',
+                  colapsado && 'lg:absolute lg:-top-1 lg:end-1 lg:ms-0',
+                )}
+              >
+                {insignia}
+              </span>
+            )}
           </NavLink>
         </li>
       ))}

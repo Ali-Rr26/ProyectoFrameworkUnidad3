@@ -28,6 +28,7 @@ use App\Http\Controllers\Cliente\ReservaController as ReservaClienteController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Plataforma\EmpresaController;
 use App\Http\Controllers\Plataforma\ReporteController as ReportePlataformaController;
+use App\Http\Controllers\Plataforma\UsuarioController as UsuarioPlataformaController;
 use App\Http\Controllers\Public\CatalogoController;
 use App\Http\Controllers\Public\DisponibilidadController;
 use App\Http\Controllers\Public\EmpresaController as EmpresaPublicaController;
@@ -148,6 +149,10 @@ Route::prefix('plataforma')->name('plataforma.')->middleware(['auth:sanctum', 'c
     Route::apiResource('empresas', EmpresaController::class)->except('destroy');
     Route::post('/empresas/{empresa}/suspender', [EmpresaController::class, 'suspender'])->name('empresas.suspender');
     Route::post('/empresas/{empresa}/reactivar', [EmpresaController::class, 'reactivar'])->name('empresas.reactivar');
+    Route::get('/usuarios', [UsuarioPlataformaController::class, 'index'])->name('usuarios.index');
+    Route::post('/usuarios', [UsuarioPlataformaController::class, 'store'])->name('usuarios.store');
+    Route::post('/usuarios/{usuario}/desactivar', [UsuarioPlataformaController::class, 'desactivar'])->name('usuarios.desactivar');
+    Route::post('/usuarios/{usuario}/activar', [UsuarioPlataformaController::class, 'activar'])->name('usuarios.activar');
     Route::get('/reportes/empresas', [ReportePlataformaController::class, 'empresas'])->name('reportes.empresas');
     Route::get('/auditoria', [ReportePlataformaController::class, 'auditoria'])->name('auditoria');
 });
