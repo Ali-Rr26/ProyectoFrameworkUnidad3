@@ -14,3 +14,18 @@ tests
 .git
 .idea
 .vscode
+
+# Producción: fuera de la imagen todo lo que no ejecuta la API
+*.md
+phpunit.xml
+.env.testing
+.editorconfig
+.gitattributes
+.phpunit.result.cache
+storage/app/*
+!storage/app/.gitignore
+!storage/app/public
+storage/app/public/*
+!storage/app/public/.gitignore
+Dockerfile
+.dockerignore

@@ -41,7 +41,7 @@ separado (`README.md`).
 | `reglas/` | Reglas obligatorias de desarrollo (índice en `reglas/README.md`). |
 | `CLAUDE.md` | Punto de entrada para agentes: remite a `reglas/`. |
 | `README.md` | Instalación y comandos. |
-| `docker-compose.yml`, `.env.example` | Orquestación local y sus variables (puertos, credenciales de la base). |
+| `compose.yaml`, `compose.dev.yaml`, `.env.example` | Orquestación endurecida (por defecto) y de desarrollo, y sus variables. |
 
 ---
 
@@ -165,6 +165,17 @@ Comandos: `npm run dev | build | test | lint | typecheck | format | format:check
 Estructura destino de `src/`: `reglas/06-frontend-react.md`.
 
 ## Docker
+
+**`compose.yaml` (endurecido, por defecto; proyecto `cafeterias-prod`):** `gateway`
+(`frontend/Dockerfile` target `prod`, Nginx no-root, único puerto publicado `APP_PORT`→8080,
+FastCGI a `api:9000` en `frontend/docker/nginx.conf`) · `api`/`worker`/`scheduler`
+(`backend/Dockerfile` target `runtime`, PHP-FPM, `appuser` 10001; `backend/docker/entrypoint.prod.sh`,
+`healthcheck.sh`, `php/fpm-pool.conf`) · `db` (`docker/postgres/Dockerfile` +
+`prod/01-usuario-aplicacion.sh`: usuario de la app sin superusuario) · `redis` (con clave).
+Red bridge `cafeterias`; volúmenes `db_data`, `redis_data`, `app_storage`. Diagrama y
+verificación: `README.md`.
+
+**`compose.dev.yaml` (desarrollo; usar `-f` o `COMPOSE_FILE` en `.env`):**
 
 | Servicio | Puerto host | Notas |
 |---|---|---|

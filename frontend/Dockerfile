@@ -35,11 +35,12 @@ ENV VITE_API_URL=${VITE_API_URL}
 RUN npm run build
 
 # ---------------------------------------------------------------------------
-# Producción: archivos estáticos con Nginx
+# Producción (gateway): Nginx sin root en 8080; SPA + FastCGI hacia la API
 # ---------------------------------------------------------------------------
-FROM nginx:1.29-alpine AS prod
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS prod
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080

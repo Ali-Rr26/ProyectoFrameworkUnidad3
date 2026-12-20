@@ -73,9 +73,10 @@ Resumen de la especificación §1.8 aplicado al código:
 /
 ├── backend/            API Laravel
 ├── frontend/           SPA React
-├── docker/             Configuración compartida de Docker (init de PostgreSQL)
+├── docker/             Configuración compartida de Docker (imagen e init de PostgreSQL)
 ├── reglas/             Estas reglas
-├── docker-compose.yml
+├── compose.yaml        Despliegue endurecido (por defecto)
+├── compose.dev.yaml    Desarrollo local
 ├── especificaciones_…md, PLAN_IMPLEMENTACION.md, README.md
 ```
 
