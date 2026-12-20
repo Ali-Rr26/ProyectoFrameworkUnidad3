@@ -190,6 +190,14 @@ El menú se arma con los permisos del usuario (no con el nombre del rol): `const
 
 Pedido anticipado con reserva → PDF del pedido → notificaciones en app → recordatorio de reserva → Row-Level Security en PostgreSQL → CI con GitHub Actions.
 
+### Fase 9 — Docker endurecido (Tarea U4) ✅ (verificada 2026-12-20)
+
+`compose.yaml` pasa a ser el despliegue por defecto; el entorno anterior queda en
+`compose.dev.yaml`. Decisiones: PHP-FPM + Nginx (FastCGI) en lugar de FrankenPHP (imagen de
+492 MB frente a 260 MB); el frontend compilado actúa de gateway y es el único puerto publicado;
+usuario de base de datos sin superusuario; Redis con clave; `cap_drop: ALL` y
+`no-new-privileges`. Detalle y verificación en `README.md` y `REQUIREMENTS_CHECKLIST.md`.
+
 ---
 
 ## 3. Recomendaciones para producción (etapa futura)
@@ -207,7 +215,7 @@ No aplican mientras el sistema sea local, pero el diseño ya las permite:
 - **Correo:** proveedor SMTP real (SPF/DKIM) en lugar de Mailpit.
 - **BD:** respaldos diarios con `pg_dump` y prueba de restauración; `pg_stat_statements`.
 - **Frontend:** assets con hash y `Cache-Control: immutable`; `index.html` sin caché; Brotli.
-- **Docker:** límites de recursos, healthchecks, rotación de logs, imágenes etiquetadas por versión, usuario no root.
+- **Docker:** límites de recursos, rotación de logs, imágenes etiquetadas por versión (healthchecks y usuario no root: hechos en la Fase 9).
 - **Observabilidad:** `/up`, registro centralizado de errores, métricas p95 y alertas de 5xx.
 
 ---

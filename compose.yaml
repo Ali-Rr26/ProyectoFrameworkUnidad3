@@ -1,0 +1,155 @@
+# Café Exprés — PRODUCCIÓN ENDURECIDA (perfil evaluado en la Tarea U4).
+#
+#   cp .env.example .env          # valores de ejemplo; cámbielos en un despliegue real
+#   docker compose up -d --build
+#   docker compose exec api php artisan migrate --seed --force
+#
+# Único puerto publicado: el gateway (APP_PORT, 8080 por defecto). PostgreSQL y Redis solo
+# se alcanzan dentro de la red "cafeterias" por nombre de servicio (db, redis).
+# Desarrollo con hot-reload: compose.dev.yaml.
+
+name: cafeterias-prod
+
+# --- Bloques comunes --------------------------------------------------------------------
+x-reinicio: &reinicio
+  restart: unless-stopped
+
+# Contenedores propios: sin capacidades del kernel ni escalada de privilegios.
+x-endurecido: &endurecido
+  <<: *reinicio
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+# api, worker y scheduler: misma imagen (una sola definición), distinto comando.
+# Solo api la construye; worker y scheduler la reutilizan (nunca se descarga de un registro).
+x-laravel: &laravel
+  <<: *endurecido
+  image: cafeterias/api:latest
+  pull_policy: never
+  # Por defecto .env; APP_ENV_FILE permite otro archivo (p. ej. un entorno de staging).
+  env_file: ${APP_ENV_FILE:-.env}
+  # Conexiones fijadas por la topología (prevalecen sobre .env); los secretos vienen de .env.
+  environment:
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_PORT: "5432"
+    # Credenciales con la misma interpolación que usan `db` y `redis`: una sola fuente.
+    DB_DATABASE: ${DB_DATABASE:?Defina DB_DATABASE en .env}
+    DB_USERNAME: ${DB_USERNAME:?Defina DB_USERNAME en .env}
+    DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?Defina REDIS_PASSWORD en .env}
+    QUEUE_CONNECTION: redis
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    LOG_CHANNEL: stderr
+  volumes:
+    # Archivos subidos y PDF: el worker los genera y la api los sirve.
+    - app_storage:/var/www/html/storage/app
+  networks: [cafeterias]
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  # --- Punto de entrada único ----------------------------------------------------------
+  gateway:
+    <<: *endurecido
+    build:
+      context: ./frontend
+      target: prod
+    image: cafeterias/gateway:latest
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    networks: [cafeterias]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # --- Laravel ------------------------------------------------------------------------
+  api:
+    <<: *laravel
+    build:
+      context: ./backend
+      target: runtime
+    pull_policy: build
+    healthcheck:
+      test: ["CMD", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  worker:
+    <<: *laravel
+    # --max-time: se recicla cada hora; restart lo vuelve a levantar limpio.
+    command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--backoff=10", "--sleep=3", "--max-time=3600"]
+
+  scheduler:
+    <<: *laravel
+    command: ["php", "artisan", "schedule:work"]
+
+  # --- Datos (sin ports: solo red interna) --------------------------------------------
+  db:
+    <<: *reinicio
+    build: ./docker/postgres
+    image: cafeterias/db:latest
+    # Sus entrypoints oficiales cambian el dueño de /var/lib/postgresql al iniciar: no admiten cap_drop ALL.
+    security_opt: [no-new-privileges:true]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Defina POSTGRES_ADMIN_PASSWORD en .env}
+      POSTGRES_DB: postgres
+      APP_DB_NAME: ${DB_DATABASE:?Defina DB_DATABASE en .env}
+      APP_DB_USER: ${DB_USERNAME:?Defina DB_USERNAME en .env}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+      TZ: UTC
+    expose: ["5432"]
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks: [cafeterias]
+    healthcheck:
+      # Por TCP: durante la inicialización solo escucha por socket, así no se reporta listo antes de tiempo.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$APP_DB_USER\" -d \"$$APP_DB_NAME\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    <<: *reinicio
+    image: redis:8-alpine
+    security_opt: [no-new-privileges:true]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Defina REDIS_PASSWORD en .env}
+      # redis-cli toma la clave de esta variable: no aparece en la línea de comandos del healthcheck.
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    # La clave se lee del entorno del contenedor ($$), no se escribe en este archivo. Se pasa por
+    # docker-entrypoint.sh para que, al ver "redis-server", baje de root al usuario redis.
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes"]
+    expose: ["6379"]
+    volumes:
+      - redis_data:/data
+    networks: [cafeterias]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  cafeterias:
+    driver: bridge
+
+volumes:
+  db_data:
+  redis_data:
+  app_storage:

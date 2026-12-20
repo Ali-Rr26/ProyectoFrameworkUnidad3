@@ -173,6 +173,20 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] README con usuarios de prueba por rol y empresa, qué ve cada rol y tarjetas de la pasarela simulada
 - [ ] Instalación limpia desde cero siguiendo solo el README
 
+## Fase 9 · Docker endurecido (Tarea U4) — verificado 2026-12-20
+
+- [x] `compose.yaml` endurecido por defecto (services/networks/volumes/env_file); desarrollo en `compose.dev.yaml`
+- [x] Secretos solo en `.env`; `.env.example` documentado; Redis con `requirepass`
+- [x] Volúmenes nombrados (`db_data`, `redis_data`, `app_storage`); sin montajes de código; red bridge `cafeterias`
+- [x] Backend multi-stage (`builder` `--no-dev --optimize` → `runtime` PHP-FPM); `.dockerignore`; Tinker a `require-dev`; imagen 293 MB → 260 MB
+- [x] No root: `api`/`worker`/`scheduler` = `appuser` 10001, `gateway` = `nginx` 101; `cap_drop: ALL` + `no-new-privileges`
+- [x] Solo `gateway` publica puerto (8080); `db` y `redis` sin `ports:` (verificado con `docker compose ps` / `docker port`)
+- [x] Healthchecks (`pg_isready`, `redis-cli ping`, FastCGI `/up`, `wget`); `depends_on: service_healthy`; `restart: unless-stopped`; caída simulada → `RestartCount=1` y healthy
+- [x] PostgreSQL: usuario de la app sin superusuario (dueño de la base, `CREATEROLE` para el rol RLS)
+- [x] E2E por el gateway con Bearer: `POST` pedido 201 → `PUT /estado` 200 → worker procesa `GenerarComprobantePedido` y `EstadoPedidoNotification` desde Redis
+- [x] Persistencia tras `down`/`up` (pedido y PDF)
+- [ ] Validación cruzada en la máquina del par revisor
+
 ## Opcionales
 
 - [ ] Pedido anticipado con reserva

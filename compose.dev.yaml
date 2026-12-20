@@ -1,9 +1,10 @@
-# Café Exprés — entorno local
+# Café Exprés — entorno de DESARROLLO (hot-reload con bind mounts).
+# Producción endurecida: compose.yaml (docker compose up -d --build).
 #
-#   Todo:                       docker compose up -d
-#   Solo backend (+ db):        docker compose up -d backend
-#   Solo frontend:              docker compose up -d frontend
-#   Reconstruir uno:            docker compose up -d --build backend|frontend
+#   Todo:                       docker compose -f compose.dev.yaml up -d
+#   Solo backend (+ db):        docker compose -f compose.dev.yaml up -d backend
+#   Solo frontend:              docker compose -f compose.dev.yaml up -d frontend
+#   Reconstruir uno:            docker compose -f compose.dev.yaml up -d --build backend|frontend
 #
 # Ver README.md para la lista completa de comandos.
 
