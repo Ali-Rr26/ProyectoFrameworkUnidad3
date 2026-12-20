@@ -6,6 +6,7 @@ use App\Enums\EstadoReserva;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reservas\AprobarReservaRequest;
 use App\Http\Requests\Reservas\MotivoReservaRequest;
+use App\Http\Resources\MesaResource;
 use App\Http\Resources\ReservaResource;
 use App\Models\Reserva;
 use App\Models\User;
@@ -55,6 +56,14 @@ class ReservaController extends Controller
         $this->authorize('view', $reserva);
 
         return $this->respuesta($reserva);
+    }
+
+    /** Mesas libres en la franja de la reserva, para elegir al aprobarla. */
+    public function mesasDisponibles(Reserva $reserva): AnonymousResourceCollection
+    {
+        $this->authorize('aprobar', $reserva);
+
+        return MesaResource::collection($this->reservas->mesasDisponiblesPara($reserva));
     }
 
     public function aprobar(AprobarReservaRequest $request, Reserva $reserva): ReservaResource

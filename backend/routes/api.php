@@ -129,6 +129,7 @@ Route::prefix('app')->name('app.')->middleware(['auth:sanctum', 'empresa', 'thro
     // Reservas: Operador gestiona; Supervisor aprueba o rechaza grupos grandes (spec §1.3).
     Route::get('/reservas', [ReservaController::class, 'index'])->name('reservas.index');
     Route::get('/reservas/{reserva}', [ReservaController::class, 'show'])->name('reservas.show');
+    Route::get('/reservas/{reserva}/mesas-disponibles', [ReservaController::class, 'mesasDisponibles'])->name('reservas.mesas-disponibles');
     foreach (['aprobar' => 'aprobar', 'rechazar' => 'rechazar', 'checkin' => 'checkin', 'completar' => 'completar', 'no-asistio' => 'noAsistio', 'cancelar' => 'cancelar'] as $ruta => $metodo) {
         Route::post("/reservas/{reserva}/{$ruta}", [ReservaController::class, $metodo])->name("reservas.{$ruta}");
     }

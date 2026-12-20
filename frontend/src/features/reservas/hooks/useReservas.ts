@@ -4,6 +4,7 @@ import { consultarDisponibilidad } from '../../../services/catalogo.service';
 import {
   listarMisReservas,
   listarReservas,
+  mesasDisponiblesParaReserva,
   obtenerMiReserva,
 } from '../../../services/reservas.service';
 
@@ -25,6 +26,16 @@ export function useMisReservas(pagina: number) {
 
 export function useMiReserva(uuid: string) {
   return useQuery({ queryKey: QUERY_KEYS.miReserva(uuid), queryFn: () => obtenerMiReserva(uuid) });
+}
+
+/** Mesas libres en la franja de la reserva (las calcula el backend); solo al aprobar. */
+export function useMesasDisponibles(uuid: string, habilitado: boolean) {
+  return useQuery({
+    queryKey: QUERY_KEYS.mesasDisponibles(uuid),
+    queryFn: () => mesasDisponiblesParaReserva(uuid),
+    enabled: habilitado,
+    staleTime: 0,
+  });
 }
 
 export function useReservas(filtros: { fecha?: string; estado?: string }) {

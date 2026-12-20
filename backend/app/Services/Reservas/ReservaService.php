@@ -235,11 +235,22 @@ class ReservaService
         return $reserva;
     }
 
+    /**
+     * Supervisor: mesas que puede asignar al aprobar la reserva. Capacidad mínima 1 porque
+     * un grupo grande puede ocupar varias mesas; la suma la valida `aprobar()`.
+     *
+     * @return Collection<int, Mesa>
+     */
+    public function mesasDisponiblesPara(Reserva $reserva): Collection
+    {
+        return $this->mesasSinOcupar($reserva->empresa()->firstOrFail(), 1, $reserva->franja())
+            ->orderBy('numero')->get();
+    }
+
     /** La mesa más chica que alcance; si otra reserva la gana a la vez, prueba la siguiente. */
     private function asignarAutomatica(Reserva $reserva): void
     {
-        $candidatas = $this->mesasLibres($reserva->empresa()->firstOrFail(), $reserva->personas, $reserva->franja())
-            ->whereDoesntHave('asignaciones', fn (Builder $q) => $this->solapa($q->where('activa', true), $reserva->franja()))
+        $candidatas = $this->mesasSinOcupar($reserva->empresa()->firstOrFail(), $reserva->personas, $reserva->franja())
             ->orderBy('capacidad')->orderBy('numero')->get();
 
         foreach ($candidatas as $mesa) {
@@ -276,12 +287,27 @@ class ReservaService
         }
     }
 
-    /** Mesas activas de la empresa con capacidad suficiente y sin bloqueos en la franja. */
+    /**
+     * Mesas activas de la empresa con capacidad suficiente y sin bloqueos en la franja.
+     *
+     * @return Builder<Mesa>
+     */
     private function mesasLibres(Empresa $empresa, int $personas, Franja $franja): Builder
     {
         return Mesa::query()->withoutGlobalScopes()
             ->where('empresa_id', $empresa->id)->where('activa', true)->where('capacidad', '>=', $personas)
             ->whereDoesntHave('bloqueos', fn (Builder $q) => $this->solapa($q, $franja));
+    }
+
+    /**
+     * Mesas libres que además no tienen otra reserva activa solapada con la franja.
+     *
+     * @return Builder<Mesa>
+     */
+    private function mesasSinOcupar(Empresa $empresa, int $personas, Franja $franja): Builder
+    {
+        return $this->mesasLibres($empresa, $personas, $franja)
+            ->whereDoesntHave('asignaciones', fn (Builder $q) => $this->solapa($q->where('activa', true), $franja));
     }
 
     /**

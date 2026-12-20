@@ -1,3 +1,4 @@
+import type { Mesa } from '../features/catalogo/types';
 import type { Reserva } from '../features/reservas/types';
 import { enviar, obtenerDatos, obtenerPagina } from './http';
 
@@ -18,5 +19,7 @@ export const listarReservas = (params: { fecha?: string; estado?: string; page?:
   obtenerPagina<Reserva>('/app/reservas', { per_page: 50, ...params });
 export const ejecutarAccionReserva = (uuid: string, accion: AccionReserva, motivo?: string) =>
   enviar<Reserva>('post', `/app/reservas/${uuid}/${accion}`, motivo ? { motivo } : undefined);
+export const mesasDisponiblesParaReserva = (uuid: string) =>
+  obtenerDatos<Mesa[]>(`/app/reservas/${uuid}/mesas-disponibles`);
 export const aprobarReserva = (uuid: string, mesas: string[]) =>
   enviar<Reserva>('post', `/app/reservas/${uuid}/aprobar`, { mesas });
