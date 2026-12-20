@@ -18,6 +18,7 @@ export const QUERY_KEYS = {
   pedido: (uuid: string) => ['app', 'pedidos', uuid] as const,
   pagos: ['app', 'pagos'],
   reservas: ['app', 'reservas'],
+  mesasDisponibles: (uuid: string) => ['app', 'reservas', uuid, 'mesas-disponibles'] as const,
   catalogo: ['app', 'catalogo'],
   mesas: ['app', 'mesas'],
   usuarios: ['app', 'usuarios'],

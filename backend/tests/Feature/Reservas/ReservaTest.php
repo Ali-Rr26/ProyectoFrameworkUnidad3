@@ -121,6 +121,35 @@ class ReservaTest extends TestCase
             ->assertOk()->assertJsonPath('data.estado', 'confirmada')->assertJsonCount(2, 'data.mesas');
     }
 
+    public function test_al_aprobar_solo_se_ofrecen_las_mesas_libres_en_la_franja(): void
+    {
+        $supervisor = $this->personal(Rol::Supervisor, $this->empresa);
+        $this->reservar('15:00', 4)->assertCreated()->assertJsonPath('data.mesas.0.numero', 2); // ocupa la 2
+        $this->reservar('12:00', 6)->assertCreated()->assertJsonPath('data.mesas.0.numero', 3); // la 3, otra franja
+        Mesa::factory()->for($this->empresa)->create(['numero' => 4, 'capacidad' => 8, 'activa' => false]);
+        $bloqueada = Mesa::factory()->for($this->empresa)->create(['numero' => 5, 'capacidad' => 8]);
+        Mesa::factory()->for(Empresa::factory()->create())->create(['numero' => 6, 'capacidad' => 8]);
+        $this->actingAs($supervisor)->postJson("/api/app/mesas/{$bloqueada->uuid}/bloqueos", [
+            'inicio' => '2026-12-07T15:30:00-05:00', 'fin' => '2026-12-07T16:00:00-05:00', 'motivo' => 'Mantenimiento',
+        ])->assertCreated();
+        $uuid = $this->reservar('15:00', 9)->assertJsonPath('data.estado', 'pendiente')->json('data.uuid');
+
+        $numeros = $this->actingAs($supervisor)->getJson($this->url($uuid, 'mesas-disponibles'))
+            ->assertOk()->json('data.*.numero');
+
+        $this->assertSame([1, 3], $numeros);
+    }
+
+    public function test_mesas_disponibles_respeta_permisos_y_empresa(): void
+    {
+        $uuid = $this->reservar('15:00', 9)->json('data.uuid');
+
+        $this->actingAs($this->personal(Rol::Operador, $this->empresa))
+            ->getJson($this->url($uuid, 'mesas-disponibles'))->assertForbidden();
+        $this->actingAs($this->personal(Rol::Supervisor, Empresa::factory()->create()))
+            ->getJson($this->url($uuid, 'mesas-disponibles'))->assertNotFound();
+    }
+
     public function test_rechazo_exige_motivo(): void
     {
         $uuid = $this->reservar('15:00', 9)->json('data.uuid');

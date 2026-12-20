@@ -14,6 +14,8 @@ interface ConfirmModalProps {
   textoConfirmar?: string;
   peligro?: boolean;
   cargando?: boolean;
+  /** Deshabilita «Confirmar» mientras el contenido no esté completo. */
+  bloqueado?: boolean;
   onConfirmar: (motivo?: string) => void;
   onCerrar: () => void;
 }
@@ -27,6 +29,7 @@ export function ConfirmModal({
   textoConfirmar = MESSAGES.confirmar,
   peligro = false,
   cargando = false,
+  bloqueado = false,
   onConfirmar,
   onCerrar,
 }: ConfirmModalProps) {
@@ -50,7 +53,7 @@ export function ConfirmModal({
           </Button>
           <Button
             variant={peligro ? 'danger' : 'primary'}
-            disabled={!motivoValido}
+            disabled={!motivoValido || bloqueado}
             cargando={cargando}
             onClick={() => onConfirmar(pideMotivo ? motivo.trim() : undefined)}
           >

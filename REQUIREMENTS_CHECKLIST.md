@@ -138,6 +138,7 @@ React SPA (:5173) ──proxy /api,/sanctum──► Laravel API (:8000) ──�
 - [x] Correos por cola: estado de la reserva al cliente y aviso a Supervisores por grupo grande
 - [x] Pruebas escritas: `ReservaTest` (11) — la EXCLUDE se prueba directo en la base (PHPUnit no lanza peticiones en paralelo); pendiente ejecutarlas el usuario
 - [x] Mesa con reservas no se elimina (409, se desactiva)
+- [x] Al aprobar un grupo grande solo se ofrecen las mesas libres en su franja (`GET /api/app/reservas/{reserva}/mesas-disponibles`, misma regla que la asignación automática en `ReservaService::mesasSinOcupar`); el modal muestra la capacidad elegida y no deja aprobar si no alcanza (`ReservaTest`: 13 pruebas, verificadas 2026-12-20)
 
 ## Fase 6 · Frontend base, tema y modo oscuro (paralela a 2–5)
 
