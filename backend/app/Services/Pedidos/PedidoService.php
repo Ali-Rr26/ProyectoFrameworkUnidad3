@@ -84,8 +84,8 @@ class PedidoService
      * Subtotal, envío y total que tendría el pedido, sin reservar stock (para mostrar el
      * recargo antes de pedir). Mismas reglas que al crear.
      *
-     * \param  array<string, int>  $items
-     * \return array{subtotal: string, costo_envio: string, total: string}
+     * @param  array<string, int>  $items
+     * @return array{subtotal: string, costo_envio: string, total: string}
      */
     public function cotizar(Empresa $empresa, array $items, DatosEntrega $entrega): array
     {
@@ -249,9 +249,9 @@ class PedidoService
     /**
      * Importes calculados en el servidor con bcmath; el recargo lo decide EnvioService.
      *
-     * \param  Collection<string, Producto>  $productos  por uuid
-     * \param  array<string, int>  $items
-     * \return array{subtotal: string, costo_envio: string, total: string}
+     * @param  Collection<string, Producto>  $productos  por uuid
+     * @param  array<string, int>  $items
+     * @return array{subtotal: string, costo_envio: string, total: string}
      */
     private function importes(Empresa $empresa, Collection $productos, array $items, DatosEntrega $entrega): array
     {
