@@ -103,6 +103,8 @@ class AuthService
     {
         $token = $user->currentAccessToken();
 
+        // Sanctum tipa PersonalAccessToken, pero con la cookie de la SPA devuelve TransientToken.
+        // @phpstan-ignore instanceof.alwaysTrue
         if (! $token instanceof PersonalAccessToken) {
             throw new OperacionNoPermitidaException('La sesión del navegador se cierra con /api/auth/logout.');
         }

@@ -127,7 +127,7 @@ class ReporteService
     /**
      * Superadmin: totales por empresa en el periodo (todas las empresas).
      *
-     * @return Collection<int, object>
+     * @return Collection<int, \stdClass>
      */
     public function porEmpresa(CarbonImmutable $desde, CarbonImmutable $hasta): Collection
     {
